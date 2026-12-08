@@ -1,0 +1,44 @@
+name: refind-database
+
+services:
+  postgres:
+    image: refind-postgres:17.12
+    build: .
+    container_name: ${REFIND_POSTGRES_CONTAINER:-refind-postgres}
+    environment:
+      POSTGRES_DB: ${REFIND_POSTGRES_DATABASE:-refind_ai}
+      POSTGRES_USER: ${REFIND_POSTGRES_BOOTSTRAP_USER:-refind_bootstrap}
+      POSTGRES_PASSWORD: ${REFIND_POSTGRES_BOOTSTRAP_PASSWORD:?Set the bootstrap password in the database .env}
+      POSTGRES_INITDB_ARGS: "--auth=scram-sha-256 --data-checksums"
+    ports:
+      - "127.0.0.1:${REFIND_POSTGRES_PORT:-5434}:5432"
+    volumes:
+      - refind_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "PGPASSWORD=\"$$POSTGRES_PASSWORD\" pg_isready -q -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+    restart: unless-stopped
+
+  bootstrap:
+    image: refind-postgres:17.12
+    profiles: [tools]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    user: postgres
+    entrypoint: ["/usr/local/bin/refind-bootstrap"]
+    environment:
+      PGHOST: postgres
+      PGDATABASE: ${REFIND_POSTGRES_DATABASE:-refind_ai}
+      PGUSER: ${REFIND_POSTGRES_BOOTSTRAP_USER:-refind_bootstrap}
+      PGPASSWORD: ${REFIND_POSTGRES_BOOTSTRAP_PASSWORD:?Set the bootstrap password in the database .env}
+      REFIND_POSTGRES_MIGRATION_PASSWORD: ${REFIND_POSTGRES_MIGRATION_PASSWORD:?Set the migration password in the database .env}
+      REFIND_POSTGRES_APP_PASSWORD: ${REFIND_POSTGRES_APP_PASSWORD:?Set the application password in the database .env}
+    restart: "no"
+
+volumes:
+  refind_postgres_data:
+    name: ${REFIND_POSTGRES_VOLUME:-refind_postgres_data}

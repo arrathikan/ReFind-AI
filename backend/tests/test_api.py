@@ -3,6 +3,7 @@ from collections.abc import AsyncIterator, Iterator
 from contextlib import asynccontextmanager
 from uuid import UUID
 
+import anyio
 import pytest
 from fastapi import FastAPI, HTTPException
 from httpx import ASGITransport, AsyncClient
@@ -132,7 +133,7 @@ async def test_documentation_visibility(
     if expected_status == 200:
         assert "SwaggerUIBundle" in swagger.text
         assert "ReDoc" in redoc.text
-        assert set(schema.json()["paths"]) == {"/health", "/api/v1/status"}
+        assert set(schema.json()["paths"]) == {"/health", "/ready", "/api/v1/status"}
 
 
 @pytest.mark.parametrize(
@@ -260,3 +261,34 @@ async def test_structured_access_logs_omit_request_data(
     assert entry["timestamp"].endswith("+00:00")
     assert entry["duration_ms"] >= 0
     assert "sample-private-" not in formatter.format(record)
+
+
+async def test_missing_database_returns_503_without_affecting_liveness() -> None:
+    app = create_app(Settings(_env_file=None, database_url="", database_password=""))
+
+    async with open_client(app) as client:
+        readiness = await client.get("/ready")
+        liveness = await client.get("/health")
+
+    assert readiness.status_code == 503
+    assert readiness.json() == {"status": "unavailable"}
+    assert liveness.status_code == 200
+
+
+async def test_readiness_timeout_returns_safe_503(monkeypatch: pytest.MonkeyPatch) -> None:
+    @asynccontextmanager
+    async def stalled_connect(_engine):
+        await anyio.sleep_forever()
+        yield
+
+    settings = Settings(_env_file=None, app_env="test", database_password="example-only")
+    app = create_app(settings)
+    async with open_client(app) as client:
+        database = app.state.database
+        monkeypatch.setattr(database, "connect_timeout", 0.01)
+        monkeypatch.setattr(type(database.engine), "connect", stalled_connect)
+        with anyio.fail_after(1):
+            response = await client.get("/ready")
+
+    assert response.status_code == 503
+    assert response.json() == {"status": "unavailable"}

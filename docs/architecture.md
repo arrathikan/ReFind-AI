@@ -1,12 +1,28 @@
 # System architecture
 
-**Status** · The FastAPI service foundation is implemented. The system context below describes the planned integrations.
+**Status** · The FastAPI service and local PostgreSQL foundations are implemented. The system context below includes proposed client, identity, and product integrations.
 
 ## Implemented HTTP foundation
 
 The FastAPI application factory accepts validated settings and builds the HTTP API. The lifespan initializes application logging. `GET /health` covers process liveness, and the default `GET /api/v1/status` route exposes the service name, version, and running status. Configurable Swagger UI, OpenAPI, and ReDoc describe the current routes.
 
-Request middleware adds JSON logs, server-generated correlation IDs, security headers, and exact-origin CORS. Errors return safe JSON with a correlation ID, and production rejects debug mode. The health endpoint measures only HTTP process liveness. Dependency readiness, authentication, and rate limiting remain planned. [Backend setup](../backend/README.md)
+Request middleware adds JSON logs, server-generated correlation IDs, security headers, and exact-origin CORS. Errors return safe JSON with a correlation ID, and production rejects debug mode. The health endpoint measures only HTTP process liveness. `GET /ready` separately checks PostgreSQL connectivity and returns HTTP 503 when the database is unavailable. Authentication and rate limiting remain planned. [Backend setup](../backend/README.md)
+
+## PostgreSQL foundation
+
+Docker Compose runs PostgreSQL 17 on a persistent named volume with PostGIS and pgvector. The host connects through loopback. A privileged bootstrap role installs extensions and prepares the schemas, a restricted migration role owns and manages those schemas through Alembic, and FastAPI uses the separate runtime role. The API creates one asynchronous SQLAlchemy and Psycopg pool per process, checks out sessions per request, and closes them after use. Product changes use explicit transactions and parameterized statements. The initial migration verifies the extensions and initializes migration history. [Database operations](../infrastructure/database/README.md)
+
+### Planned business tables
+
+| Area | Planned tables |
+| --- | --- |
+| Accounts and organizations | `users`, `user_profiles`, `institutions` |
+| Reports and matching | `reports`, `report_media`, `report_embeddings`, `matches`, `feedback` |
+| Messaging and delivery | `conversations`, `messages`, `notifications`, `device_tokens` |
+| Ownership and recovery | `ownership_claims`, `recovery_records` |
+| Moderation and auditing | `content_reports`, `moderation_actions`, `audit_logs` |
+
+Introduce each business table through a dedicated migration with grants tailored to the feature. Map a verified Keycloak issuer and subject to the application user ID. Keycloak will remain authoritative for application roles `USER`, `INSTITUTION`, `MODERATOR`, `ADMIN`, and `SUPER_ADMIN`. Institution membership and resource scope are enforced by FastAPI. Administrative use of these tables goes through the private API namespace and audited transactions. [Administrative identity and API](#administrative-identity-and-api)
 
 ## System context
 
@@ -106,7 +122,7 @@ Destructive or high-risk actions require explicit permission and confirmation ti
 
 FastAPI owns the API contract and enforces server-side validation. The packages will avoid platform-specific APIs. Keep contracts backward-compatible with supported mobile releases and regenerate and review client types when the contract changes. The repository reserves package paths, with workspace tooling selected during implementation. Keep administrative routes, API bindings, and permissions out of public website and mobile bundles. The admin app may reuse platform-neutral code that contains no privileged functionality.
 
-## Planned stack
+## Technology stack
 
 | Area | Technology and responsibility |
 | --- | --- |
@@ -115,7 +131,7 @@ FastAPI owns the API contract and enforces server-side validation. The packages 
 | Private admin portal | Separate Next.js, React, TypeScript, Tailwind CSS, and shadcn/ui deployment with an independent origin and configuration |
 | API and messaging | Python, FastAPI, and FastAPI WebSockets for the shared API and authorized real-time events |
 | Identity | Keycloak and OpenID Connect |
-| Persistence | Shared PostgreSQL with PostGIS for geographic queries and pgvector for similarity search. Use SQLAlchemy for database access and Alembic for migrations. Run PostgreSQL with both extensions through Docker Compose for local development. |
+| Persistence | Local Docker Compose runs shared PostgreSQL 17 with PostGIS and pgvector. FastAPI uses SQLAlchemy and Psycopg, and Alembic tracks schema revisions. |
 | Caching | Redis |
 | Background jobs and storage | RabbitMQ and private AWS S3 |
 | Media processing | YOLO and OpenCV for image and frame processing, Whisper for speech recognition |

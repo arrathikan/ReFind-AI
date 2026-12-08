@@ -1,6 +1,6 @@
 # Product requirements
 
-All product capabilities on this page are planned. The FastAPI foundation currently provides HTTP liveness, status, and API documentation.
+All product capabilities on this page are planned. The backend foundation provides HTTP liveness, database readiness, status, and API documentation. Local PostgreSQL infrastructure and migration tracking are available.
 
 ## Applications
 

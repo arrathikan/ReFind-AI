@@ -1,6 +1,14 @@
 # Privacy and security requirements
 
-The following controls are planned. Validate them before accepting real user data.
+## Implemented database controls
+
+Local PostgreSQL uses a loopback port, SCRAM authentication, and separate bootstrap, migration, and runtime credentials. FastAPI receives runtime credentials through ignored environment configuration and the application role cannot administer the database or read Alembic history. Request sessions are scoped and cleaned up. Use parameterized SQL and explicit transactions for data changes. SQLAlchemy hides SQL parameter values and the readiness response contains only a status. Application logs must exclude database credentials and personal data.
+
+The local named volume retains data after a container restart. The database runbook documents restricted logical backups and restore rehearsals. Production private network controls, TLS certificates, encrypted storage and backups, and managed secrets remain deployment requirements. The backend requires verified TLS when configured for production. [Database operations](../infrastructure/database/README.md)
+
+## Planned product controls
+
+Validate the following controls before accepting real user data.
 
 | Area | Requirement |
 | --- | --- |
