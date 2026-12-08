@@ -68,4 +68,4 @@ Tests use HTTPX's ASGI transport and require no services, datasets, or credentia
 
 ## Current scope
 
-The health endpoint measures process liveness. Dependency readiness, database and migration support, authentication, authorization, and rate limiting are planned. Reporting, matching, messaging, and notifications are future product capabilities. [System architecture](../docs/architecture.md) · [Privacy and security](../docs/privacy-and-security.md)
+The health endpoint measures process liveness. Dependency readiness, database and migration support, authentication, authorization, and rate limiting are planned. The shared backend reserves `/api/v1/admin/` in its design for future server-authorized private portal operations. Reporting, matching, messaging, and notifications are future product capabilities. [System architecture](../docs/architecture.md) · [Privacy and security](../docs/privacy-and-security.md)

@@ -15,9 +15,9 @@ ReFind AI is an intelligent lost-and-found platform designed to automatically co
 
 Unlike traditional lost-and-found systems that rely on manual searches and fragmented announcements, ReFind AI is designed to combine visual recognition, semantic understanding, geographical intelligence, and machine learning to identify potential matches and notify users automatically.
 
-The platform is designed to provide a unified experience across web, Android, and iOS through a shared backend, database, and AI matching engine.
+The planned public website, Android and iOS app, and separately deployed private administrator portal share one FastAPI backend and PostgreSQL database. Ordinary users share an account across the website and mobile app. Administrators use a dedicated Keycloak client and mandatory MFA. [Private administrator portal](admin/README.md)
 
-**Current status** · The Python 3.12 and FastAPI service runs locally and exposes liveness, status, and OpenAPI documentation. The web and mobile apps, shared identity, data services, and AI capabilities are planned. [Backend setup](backend/README.md)
+**Current status** · The Python 3.12 and FastAPI service runs locally and exposes liveness, status, and OpenAPI documentation. The website, mobile app, private admin portal, identity, persistence, and AI features are planned. [Backend setup](backend/README.md)
 
 ## Planned Features
 
@@ -47,7 +47,7 @@ A high AI matching score represents a potential match, not proof of ownership.
 
 ## Proposed System Architecture
 
-The web and mobile clients will use one Keycloak identity realm and one FastAPI backend. See the system diagram, session design, and shared TypeScript package strategy. [Architecture](docs/architecture.md)
+The website and mobile app share user identity. The private portal uses a separate authentication client and a dedicated administrative API namespace on the shared backend. [Architecture](docs/architecture.md)
 
 ## Planned Technology Stack
 
@@ -56,10 +56,11 @@ The web and mobile clients will use one Keycloak identity realm and one FastAPI 
 | Web Application | Next.js, React, TypeScript |
 | Web UI | Tailwind CSS, shadcn/ui |
 | Mobile Application | React Native, Expo |
+| Private Admin Portal | Independent Next.js, React, TypeScript, Tailwind CSS, and shadcn/ui application |
 | Mobile UI | NativeWind, Expo Router |
 | Backend | Python, FastAPI |
-| Authentication | Keycloak, OpenID Connect |
-| Primary Database | PostgreSQL |
+| Authentication | Keycloak and OpenID Connect with separate user-facing and administrator clients |
+| Primary Database | PostgreSQL with Docker Compose locally, SQLAlchemy, and Alembic |
 | Vector Search | pgvector |
 | Geospatial Intelligence | PostGIS |
 | Caching | Redis |
@@ -111,6 +112,7 @@ Training and evaluation datasets will be separated by physical object identity t
 ReFind-AI/
 ├── web/                    # Next.js web application
 ├── mobile/                 # React Native mobile application
+├── admin/                  # Planned private administrator portal
 ├── backend/                # FastAPI backend services
 ├── packages/
 │   ├── api-client/         # Shared API client
@@ -156,7 +158,7 @@ Personal contact information and private ownership evidence will not be publicly
 
 ## Development Roadmap
 
-Steps 1 and 2 establish the repository and service foundations. Later milestones cover shared identity, reporting, matching, recovery, and release. [Development roadmap](docs/development-roadmap.md)
+Steps 1 and 2 establish the repository and service foundations. Essential administrative security, moderation, and auditing must be verified before public beta. [Development roadmap](docs/development-roadmap.md)
 
 ## Getting Started
 
