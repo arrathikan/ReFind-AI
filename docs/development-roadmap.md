@@ -1,11 +1,11 @@
 # Development roadmap
 
-Step 1 establishes the repository layout, contributor workflow, configuration templates, and architecture. The remaining phases describe proposed implementation work. Load real user data only after the relevant privacy and security controls have been implemented and verified.
+Step 1 establishes the repository and its development workflow. Step 2 delivers the FastAPI process, status endpoints, and backend CI. The roadmap also records planned work. Load real user data only after the relevant privacy and security controls have been implemented and verified.
 
 | Phase | Planned milestone |
 | --- | --- |
 | 1 · Foundation | Organize the monorepo and agree on shared architecture, privacy, and contribution practices. |
-| 2 · Backend and identity | Initialize FastAPI and PostgreSQL. Establish schema migrations, OpenAPI, Keycloak, and object-level authorization before handling personal data. |
+| 2 · Backend foundation | FastAPI, liveness and status endpoints, OpenAPI, and backend CI are implemented. PostgreSQL, schema migrations, Keycloak, and object-level authorization remain planned before handling personal data. |
 | 3 · Web and mobile foundations | Initialize the TypeScript workspace and shared packages, build the Next.js and Expo shells, and verify the same account works across clients. |
 | 4 · Reporting and search | Implement lost and found reports, sanitized public views, private media intake, and location-aware search. |
 | 5 · Processing and notifications | Add RabbitMQ jobs and synchronized notifications with opt-in Expo Push Service and Web Push delivery. |

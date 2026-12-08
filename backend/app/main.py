@@ -1,0 +1,59 @@
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
+from starlette.exceptions import HTTPException
+
+from app.api.v1.router import router
+from app.core.config import Settings
+from app.core.exceptions import handle_http_error, handle_validation_error
+from app.core.logging import configure_logging, logger
+from app.middleware.errors import UnhandledErrorMiddleware
+from app.middleware.requests import REQUEST_ID_HEADER, RequestContextMiddleware
+from app.schemas.status import HealthResponse
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    configure_logging(app.state.settings.log_level)
+    logger.info("application_started")
+    try:
+        yield
+    finally:
+        logger.info("application_stopped")
+
+
+def create_app(settings: Settings | None = None) -> FastAPI:
+    settings = settings if settings is not None else Settings()
+    app = FastAPI(
+        title=settings.app_name,
+        version=settings.app_version,
+        description="Shared API for the ReFind AI web and mobile lost-and-found platform.",
+        debug=settings.debug,
+        lifespan=lifespan,
+        openapi_url="/openapi.json" if settings.show_docs else None,
+        docs_url="/docs" if settings.show_docs else None,
+        redoc_url="/redoc" if settings.show_docs else None,
+    )
+    app.state.settings = settings
+    app.add_exception_handler(HTTPException, handle_http_error)
+    app.add_exception_handler(RequestValidationError, handle_validation_error)
+
+    # Request metadata wraps CORS preflights. CORS wraps the JSON error boundary.
+    app.add_middleware(UnhandledErrorMiddleware)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_allowed_origins,
+        allow_methods=["GET"],
+        expose_headers=[REQUEST_ID_HEADER],
+    )
+    app.add_middleware(RequestContextMiddleware)
+
+    @app.get("/health", tags=["status"], summary="Check HTTP process liveness")
+    async def health() -> HealthResponse:
+        return HealthResponse()
+
+    app.include_router(router, prefix=settings.api_v1_prefix)
+    return app

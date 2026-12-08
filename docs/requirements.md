@@ -1,6 +1,6 @@
 # Product requirements
 
-All application capabilities on this page are planned. Step 1 establishes the repository and design documents.
+All product capabilities on this page are planned. The FastAPI foundation currently provides HTTP liveness, status, and API documentation.
 
 | Area | Planned acceptance criteria |
 | --- | --- |

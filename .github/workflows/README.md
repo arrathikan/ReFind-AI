@@ -1,3 +1,5 @@
 # GitHub Actions workflows
 
-This directory is reserved for CI/CD. Future pull-request workflows will run documentation, contract, code, and security checks as those modules become executable. Release workflows will require environment-specific approvals and use scoped, short-lived credentials where supported. Mobile builds will use Expo EAS. This directory currently contains the CI/CD plan.
+Backend CI runs on pull requests and pushes to `main`. It installs Python 3.12 dependencies from the uv lockfile and runs Ruff linting, Ruff formatting checks, and Pytest. [Backend CI](backend.yml)
+
+Future release workflows will use environment-specific approvals and scoped, short-lived credentials where supported. Mobile builds will use Expo EAS.

@@ -1,6 +1,6 @@
 # Contributing
 
-ReFind AI is at the repository foundation stage. Read the [requirements](docs/requirements.md), [architecture](docs/architecture.md), and [roadmap](docs/development-roadmap.md) before changing a module. Setup instructions will live in the relevant module README when it has runnable code.
+Read the design documents before changing a module. The backend module README provides setup and verification commands. [Requirements](docs/requirements.md) · [Architecture](docs/architecture.md) · [Roadmap](docs/development-roadmap.md) · [Backend](backend/README.md)
 
 - Follow the mandatory development workflow from branch setup through pull request review and synchronization. [AGENTS.md](AGENTS.md) · [Git workflow](docs/git-workflow.md)
 - Update documentation when you change a requirement, API contract, or data-handling assumption. Document any user-facing changes for English, Tamil, and Sinhala.
