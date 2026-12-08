@@ -1,7 +1,7 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.exceptions import HTTPException
@@ -10,18 +10,24 @@ from app.api.v1.router import router
 from app.core.config import Settings
 from app.core.exceptions import handle_http_error, handle_validation_error
 from app.core.logging import configure_logging, logger
+from app.db.session import Database
 from app.middleware.errors import UnhandledErrorMiddleware
 from app.middleware.requests import REQUEST_ID_HEADER, RequestContextMiddleware
-from app.schemas.status import HealthResponse
+from app.schemas.status import HealthResponse, ReadinessResponse
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     configure_logging(app.state.settings.log_level)
+    settings: Settings = app.state.settings
+    database = Database(settings) if settings.database_endpoint() is not None else None
+    app.state.database = database
     logger.info("application_started")
     try:
         yield
     finally:
+        if database is not None:
+            await database.engine.dispose()
         logger.info("application_stopped")
 
 
@@ -54,6 +60,19 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.get("/health", tags=["status"], summary="Check HTTP process liveness")
     async def health() -> HealthResponse:
         return HealthResponse()
+
+    @app.get(
+        "/ready",
+        tags=["status"],
+        summary="Check PostgreSQL connectivity",
+        responses={503: {"model": ReadinessResponse, "description": "Database unavailable"}},
+    )
+    async def readiness(request: Request, response: Response) -> ReadinessResponse:
+        database: Database | None = request.app.state.database
+        if database is None or not await database.is_ready():
+            response.status_code = 503
+            return ReadinessResponse(status="unavailable")
+        return ReadinessResponse(status="ready")
 
     app.include_router(router, prefix=settings.api_v1_prefix)
     return app

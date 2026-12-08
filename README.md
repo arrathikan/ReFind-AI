@@ -17,7 +17,7 @@ Unlike traditional lost-and-found systems that rely on manual searches and fragm
 
 The planned public website, Android and iOS app, and separately deployed private administrator portal share one FastAPI backend and PostgreSQL database. Ordinary users share an account across the website and mobile app. Administrators use a dedicated Keycloak client and mandatory MFA. [Private administrator portal](admin/README.md)
 
-**Current status** · The Python 3.12 and FastAPI service runs locally and exposes liveness, status, and OpenAPI documentation. The website, mobile app, private admin portal, identity, persistence, and AI features are planned. [Backend setup](backend/README.md)
+**Current status** · The Python 3.12 and FastAPI service runs locally and exposes liveness, database readiness, status, and OpenAPI documentation. Local Docker PostgreSQL, PostGIS, pgvector, and Alembic are available. The website, mobile app, private admin portal, identity, business tables, and AI features are planned. [Backend setup](backend/README.md)
 
 ## Planned Features
 
@@ -49,7 +49,7 @@ A high AI matching score represents a potential match, not proof of ownership.
 
 The website and mobile app share user identity. The private portal uses a separate authentication client and a dedicated administrative API namespace on the shared backend. [Architecture](docs/architecture.md)
 
-## Planned Technology Stack
+## Technology Stack
 
 | Component | Technology |
 | --- | --- |
@@ -122,7 +122,7 @@ ReFind-AI/
 ├── agents/                 # Agentic AI workflows
 ├── mcp_servers/            # MCP tool integrations
 ├── data/                   # Dataset documentation
-├── infrastructure/         # Docker and cloud infrastructure
+├── infrastructure/         # Local PostgreSQL and planned cloud infrastructure
 ├── tests/                  # Integration and end-to-end tests
 ├── docs/                   # Technical documentation
 ├── scripts/                # Development automation
@@ -158,7 +158,7 @@ Personal contact information and private ownership evidence will not be publicly
 
 ## Development Roadmap
 
-Steps 1 and 2 establish the repository and service foundations. Essential administrative security, moderation, and auditing must be verified before public beta. [Development roadmap](docs/development-roadmap.md)
+Steps 1 through 3 establish the repository, backend service, and PostgreSQL foundations. Essential administrative security, moderation, and auditing must be verified before public beta. [Development roadmap](docs/development-roadmap.md)
 
 ## Getting Started
 
@@ -177,7 +177,7 @@ uv sync --locked
 uv run python -m app
 ```
 
-The default local address is `http://127.0.0.1:8000`. [Backend setup](backend/README.md) · [Documentation](docs/README.md)
+The default API address is `http://127.0.0.1:8000`. For database readiness, configure the local Compose passwords, start and bootstrap PostgreSQL, and apply Alembic migrations. The host database address is `127.0.0.1:5434`. [Database startup](infrastructure/database/README.md#prerequisites-and-startup) · [Backend settings and migrations](backend/README.md#database-settings) · [Documentation](docs/README.md)
 
 Never commit credentials, private datasets, model secrets, or user-uploaded media to the repository.
 
