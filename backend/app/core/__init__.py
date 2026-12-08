@@ -1,0 +1,1 @@
+"""Service configuration, logging, and shared error handling."""

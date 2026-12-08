@@ -1,6 +1,6 @@
 # Security policy
 
-ReFind AI currently contains planning documents and configuration templates. The [privacy and security requirements](docs/privacy-and-security.md) describe controls to implement and verify before the platform handles real reports.
+The ReFind AI backend currently exposes liveness, status, and optional API documentation. Request logging avoids headers, bodies, and raw paths. The remaining controls are required before the platform handles real reports. [Privacy and security requirements](docs/privacy-and-security.md)
 
 ## Reporting a vulnerability
 

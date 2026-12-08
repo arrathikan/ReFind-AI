@@ -1,5 +1,71 @@
-# Backend
+# ReFind AI backend
 
-Planned Python and FastAPI service for reports, search, matches, private messages, notifications, claims, and recovery history. It will publish an OpenAPI contract, enforce resource-level permissions, and expose authorized WebSocket events. PostgreSQL will store canonical records, with PostGIS and pgvector handling spatial and vector queries.
+The shared FastAPI service exposes HTTP liveness, application status, and configurable API documentation. The backend uses Python 3.12, Uvicorn, Pydantic, Pydantic Settings, and standard-library logging. uv locks dependencies, HTTPX and Pytest exercise the API in-process, and Ruff checks linting and formatting. The exact dependency versions are recorded in [uv.lock](uv.lock).
 
-The backend will authorize private S3 access and enqueue asynchronous work through RabbitMQ. Redis will support caching and rate limits. See the [architecture](../docs/architecture.md) for service boundaries. This directory currently contains planning documentation.
+## Architecture
+
+`app/main.py` builds a FastAPI application with its own settings and a lifespan for startup and shutdown. `app/api/v1` contains versioned routes, and `app/schemas` defines response contracts. `app/core` handles settings, logging, and errors. The HTTP middleware supplies correlation IDs and security headers, enforces the configured CORS policy, and handles unexpected exceptions. `app/models`, `app/services`, `app/repositories`, `app/security`, and `app/workers` reserve package boundaries for later work.
+
+## Local setup
+
+Install uv and use its managed Python 3.12 or an existing Python 3.12 installation. Run these commands from the repository root.
+
+```bash
+cd backend
+uv sync --locked
+cp .env.example .env
+uv run python -m app
+```
+
+The default bind address is `127.0.0.1:8000`. Stop the server with Ctrl+C. Running from `backend/` makes `backend/.env` the local environment file.
+
+## Configuration
+
+Process environment variables take precedence over `.env`. The service can start with its built-in defaults.
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `APP_NAME` | `ReFind AI` | Public application name |
+| `APP_VERSION` | `0.1.0` | Public application version |
+| `APP_ENV` | `development` | Selects `development`, `test`, or `production` |
+| `DEBUG` | `false` | Framework debug mode for development or test. Setting it to true in production fails validation. |
+| `API_V1_PREFIX` | `/api/v1` | Versioned route prefix with a leading slash and no trailing slash |
+| `HOST` and `PORT` | `127.0.0.1` and `8000` | Bind address and port for `python -m app` |
+| `LOG_LEVEL` | `INFO` | Logging threshold from `DEBUG` through `CRITICAL` |
+| `CORS_ALLOWED_ORIGINS` | `[]` | JSON array of exact HTTP(S) browser origins, for example `["http://localhost:3000"]`. CORS permits GET and exposes the request ID header. Browser credentials are disabled. |
+| `DOCS_ENABLED` | Enabled in development and test | Controls Swagger UI, OpenAPI JSON, and ReDoc together. Production defaults to disabled. |
+
+## HTTP endpoints
+
+| Endpoint | Response |
+| --- | --- |
+| `GET /health` | HTTP 200 with `{"status":"healthy"}` when the API process responds |
+| `GET /api/v1/status` | HTTP 200 with `{"name":"ReFind AI","version":"0.1.0","status":"running"}` under the default configuration |
+| `GET /docs` | Swagger UI when documentation is enabled |
+| `GET /openapi.json` | OpenAPI schema when documentation is enabled |
+| `GET /redoc` | ReDoc when documentation is enabled |
+
+Each request gets a server-generated UUID in the `X-Request-ID` response header. API errors carry the same ID alongside a stable error code and a safe message.
+
+```json
+{"error":{"code":"http_404","message":"Not Found","request_id":"acfba83c-057c-4fbd-a440-3c7de22e91d2"}}
+```
+
+Request completion logs are JSON with a UTC timestamp, level, request ID, method, route template, response status, and duration. Unmatched routes use a null route. The launcher disables raw Uvicorn access logs. Unexpected failures record the exception class and request ID with a generic HTTP 500 response.
+
+## Tests and quality checks
+
+Run from `backend/`.
+
+```bash
+uv sync --locked
+uv run ruff check .
+uv run ruff format --check .
+uv run pytest -v
+```
+
+Tests use HTTPX's ASGI transport and require no services, datasets, or credentials. [Backend CI](../.github/workflows/backend.yml)
+
+## Current scope
+
+The health endpoint measures process liveness. Dependency readiness, database and migration support, authentication, authorization, and rate limiting are planned. Reporting, matching, messaging, and notifications are future product capabilities. [System architecture](../docs/architecture.md) · [Privacy and security](../docs/privacy-and-security.md)

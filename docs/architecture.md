@@ -1,6 +1,12 @@
 # System architecture
 
-**Status** · Proposed. Step 1 records service boundaries and contracts. Application and service implementation begins in subsequent phases.
+**Status** · The FastAPI service foundation is implemented. The system context below describes the planned integrations.
+
+## Implemented HTTP foundation
+
+The FastAPI application factory accepts validated settings and builds the HTTP API. The lifespan initializes application logging. `GET /health` covers process liveness, and the default `GET /api/v1/status` route exposes the service name, version, and running status. Configurable Swagger UI, OpenAPI, and ReDoc describe the current routes.
+
+Request middleware adds JSON logs, server-generated correlation IDs, security headers, and exact-origin CORS. Errors return safe JSON with a correlation ID, and production rejects debug mode. The health endpoint measures only HTTP process liveness. Dependency readiness, authentication, and rate limiting remain planned. [Backend setup](../backend/README.md)
 
 ## System context
 

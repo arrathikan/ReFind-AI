@@ -13,11 +13,11 @@ An intelligent, cross-platform lost-and-found network powered by multimodal AI, 
 
 ReFind AI is an intelligent lost-and-found platform designed to automatically connect people who have lost their belongings with those who have found them.
 
-Unlike traditional lost-and-found systems that rely on manual searches and fragmented announcements, ReFind AI combines visual recognition, semantic understanding, geographical intelligence, and machine learning to identify potential matches and notify users automatically.
+Unlike traditional lost-and-found systems that rely on manual searches and fragmented announcements, ReFind AI is designed to combine visual recognition, semantic understanding, geographical intelligence, and machine learning to identify potential matches and notify users automatically.
 
-The platform provides a unified experience across web, Android, and iOS through a shared backend, database, and AI matching engine.
+The platform is designed to provide a unified experience across web, Android, and iOS through a shared backend, database, and AI matching engine.
 
-**Current status** · Step 1 provides the repository layout, configuration templates, and development documentation. All product capabilities described below are planned.
+**Current status** · The Python 3.12 and FastAPI service runs locally and exposes liveness, status, and OpenAPI documentation. The web and mobile apps, shared identity, data services, and AI capabilities are planned. [Backend setup](backend/README.md)
 
 ## Planned Features
 
@@ -124,7 +124,7 @@ ReFind-AI/
 ├── tests/                  # Integration and end-to-end tests
 ├── docs/                   # Technical documentation
 ├── scripts/                # Development automation
-├── .github/workflows/      # CI/CD planning
+├── .github/workflows/      # Backend CI and workflow documentation
 ├── .editorconfig           # Shared editor defaults
 ├── .env.example            # Environment configuration template
 ├── .gitignore
@@ -156,18 +156,26 @@ Personal contact information and private ownership evidence will not be publicly
 
 ## Development Roadmap
 
-Step 1 covers the project foundation. The later milestones cover shared identity, reporting, matching, recovery, and release. [Development roadmap](docs/development-roadmap.md)
+Steps 1 and 2 establish the repository and service foundations. Later milestones cover shared identity, reporting, matching, recovery, and release. [Development roadmap](docs/development-roadmap.md)
 
 ## Getting Started
 
-Clone the repository:
+Clone the repository.
 
 ```bash
 git clone https://github.com/arrathikan/ReFind-AI.git
 cd ReFind-AI
 ```
 
-Start with the module READMEs and the documentation index. Service setup and run instructions will be documented as each module is implemented. [Documentation](docs/README.md)
+From the repository root, run the backend with uv.
+
+```bash
+cd backend
+uv sync --locked
+uv run python -m app
+```
+
+The default local address is `http://127.0.0.1:8000`. [Backend setup](backend/README.md) · [Documentation](docs/README.md)
 
 Never commit credentials, private datasets, model secrets, or user-uploaded media to the repository.
 
