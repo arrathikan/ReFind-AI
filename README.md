@@ -17,7 +17,9 @@ Unlike traditional lost-and-found systems that rely on manual searches and fragm
 
 The platform provides a unified experience across web, Android, and iOS through a shared backend, database, and AI matching engine.
 
-## Key Features
+**Current status** · Step 1 provides the repository layout, configuration templates, and development documentation. All product capabilities described below are planned.
+
+## Planned Features
 
 - **Intelligent AI Matching** — Automatically identify potential matches using visual, semantic, geographical, and temporal information.
 - **Multimodal Reporting** — Report lost and found items using images, text, voice, or video.
@@ -30,7 +32,7 @@ The platform provides a unified experience across web, Android, and iOS through 
 - **Privacy Protection** — Protect personal information, sensitive media, and ownership evidence.
 - **Intelligent Recovery** — Coordinate secure item handovers and verified recovery.
 
-## How It Works
+## Planned Recovery Flow
 
 1. Users submit lost or found item reports.
 2. The multimodal AI engine extracts relevant item characteristics.
@@ -43,55 +45,11 @@ The platform provides a unified experience across web, Android, and iOS through 
 
 A high AI matching score represents a potential match, not proof of ownership.
 
-## System Architecture
+## Proposed System Architecture
 
-```mermaid
-flowchart TD
-    WEB[Web Application]
-    MOBILE[Mobile Application]
+The web and mobile clients will use one Keycloak identity realm and one FastAPI backend. See the system diagram, session design, and shared TypeScript package strategy. [Architecture](docs/architecture.md)
 
-    WEB --> API[FastAPI Backend]
-    MOBILE --> API
-
-    WEB --> AUTH[Keycloak Authentication]
-    MOBILE --> AUTH
-    API --> AUTH
-
-    API --> DB[(PostgreSQL)]
-    API --> STORAGE[(AWS S3)]
-    API --> CACHE[(Redis)]
-    API --> QUEUE[RabbitMQ]
-
-    DB --- GEO[PostGIS]
-    DB --- VECTOR[pgvector]
-
-    QUEUE --> AI[Multimodal AI Engine]
-
-    AI --> VISION[Computer Vision]
-    AI --> TEXT[Semantic Processing]
-    AI --> VOICE[Speech Processing]
-    AI --> VIDEO[Video Processing]
-
-    VISION --> MATCH[Intelligent Matching Engine]
-    TEXT --> MATCH
-    VOICE --> MATCH
-    VIDEO --> MATCH
-
-    MATCH --> VECTOR
-    MATCH --> ML[Machine Learning Ranking]
-    ML --> AGENTS[Agentic AI Workflow]
-
-    AGENTS --> VERIFY[Ownership Verification]
-    AGENTS --> NOTIFY[Notification Service]
-
-    NOTIFY --> WEB
-    NOTIFY --> MOBILE
-
-    VERIFY --> CHAT[Secure Communication]
-    CHAT --> RECOVERY[Verified Item Recovery]
-```
-
-## Technology Stack
+## Planned Technology Stack
 
 | Component | Technology |
 | --- | --- |
@@ -116,7 +74,7 @@ flowchart TD
 | Speech Recognition | Whisper |
 | Agentic AI | LangGraph |
 | Tool Integration | MCP |
-| Real-Time Communication | WebSockets |
+| Real-Time Communication | FastAPI WebSockets |
 | Mobile Notifications | Expo Push Service |
 | Web Notifications | Web Push, Service Workers |
 | MLOps | MLflow |
@@ -154,7 +112,10 @@ ReFind-AI/
 ├── web/                    # Next.js web application
 ├── mobile/                 # React Native mobile application
 ├── backend/                # FastAPI backend services
-├── packages/               # Shared TypeScript packages
+├── packages/
+│   ├── api-client/         # Shared API client
+│   ├── types/              # Shared API contract types
+│   └── validation/         # Reusable runtime validation
 ├── ml/                     # AI models and training pipelines
 ├── agents/                 # Agentic AI workflows
 ├── mcp_servers/            # MCP tool integrations
@@ -163,9 +124,11 @@ ReFind-AI/
 ├── tests/                  # Integration and end-to-end tests
 ├── docs/                   # Technical documentation
 ├── scripts/                # Development automation
-├── .github/                # CI/CD workflows
+├── .github/workflows/      # CI/CD planning
+├── .editorconfig           # Shared editor defaults
 ├── .env.example            # Environment configuration template
 ├── .gitignore
+├── AGENTS.md               # Mandatory development workflow
 ├── CONTRIBUTING.md
 ├── SECURITY.md
 └── README.md
@@ -193,24 +156,7 @@ Personal contact information and private ownership evidence will not be publicly
 
 ## Development Roadmap
 
-| Phase | Description |
-| --- | --- |
-| 01 | Project foundation and repository architecture |
-| 02 | Backend and database initialization |
-| 03 | Web application development |
-| 04 | Mobile application development |
-| 05 | Authentication and security |
-| 06 | Lost and found reporting |
-| 07 | Background processing and notifications |
-| 08 | Computer vision and vector search |
-| 09 | Multimodal and multilingual AI |
-| 10 | Custom machine learning and deep learning |
-| 11 | Secure communication and item recovery |
-| 12 | Agentic AI and MCP integration |
-| 13 | Advanced AI features |
-| 14 | MLOps, evaluation and security testing |
-| 15 | Cloud deployment |
-| 16 | Website and mobile application release |
+Step 1 covers the project foundation. The later milestones cover shared identity, reporting, matching, recovery, and release. [Development roadmap](docs/development-roadmap.md)
 
 ## Getting Started
 
@@ -221,7 +167,7 @@ git clone https://github.com/arrathikan/ReFind-AI.git
 cd ReFind-AI
 ```
 
-Service-specific installation instructions, environment configuration, and execution commands will be documented as the corresponding modules are implemented.
+Start with the module READMEs and the documentation index. Service setup and run instructions will be documented as each module is implemented. [Documentation](docs/README.md)
 
 Never commit credentials, private datasets, model secrets, or user-uploaded media to the repository.
 
@@ -233,17 +179,13 @@ Never commit credentials, private datasets, model secrets, or user-uploaded medi
 | Android | Planned |
 | iOS | Planned |
 
-Official website and application download links will be provided after release.
+The planned Download App page will show official Google Play and Apple App Store links and QR codes when the corresponding listings are live. [Website pages](docs/requirements.md#website-pages)
 
 ## Contributing
 
 Contributions, suggestions, and issue reports are welcome.
 
-Please follow the development guidelines in `CONTRIBUTING.md` and the security policies in `SECURITY.md` once available.
-
-## Project Status
-
-ReFind AI is currently in early development. The architecture, technologies, and features described in this repository represent the planned implementation.
+Follow the repository workflow and use the private reporting process for security issues. [Contributing](CONTRIBUTING.md) · [Mandatory Git workflow](AGENTS.md) · [Security policy](SECURITY.md)
 
 ## Author
 
