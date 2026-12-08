@@ -20,3 +20,24 @@ The following controls are planned. Validate them before accepting real user dat
 Review abuse controls, incident response, role changes, retention, and deletion before launch. Test cross-account and cross-institution isolation, media URL scope, revoked access, and attempts to skip the ownership review.
 
 [Data strategy](data-strategy.md) · [Vulnerability reporting](../SECURITY.md)
+
+## Administrator portal security
+
+| Control | Planned requirement |
+| --- | --- |
+| Dedicated identity | Provision individual staff accounts through a controlled approval process. Use a separate Keycloak administrator OIDC client with mandatory MFA. Public accounts and self-registered users cannot assign themselves portal access. |
+| Least privilege and resource scope | Deny administrative requests by default. Check the action permission and target resource on every endpoint and media access. Only authorized `SUPER_ADMIN` accounts may grant or revoke portal privileges. Audit privilege changes and invalidate affected sessions and cached permissions. |
+| Sessions and login throttling | Keep OIDC tokens server-side. Use host-only Secure and HttpOnly session cookies with an appropriate SameSite policy, CSRF protection, short lifetimes, and revocation. Apply login rate limiting to account and network sources. |
+| High-risk actions | Require explicit permission and server-verified confirmation tied to the actor, action, and target. Require recent MFA for permanent deletion and privileged role changes. Confirmations expire and cannot be reused. |
+| Network and discovery | The portal has a dedicated origin and access controls. VPN or network allowlisting can add a layer of protection. Use `X-Robots-Tag: noindex` on portal responses and omit admin URLs from public navigation and sitemaps. Authentication and backend authorization protect the portal even when its URL is known. |
+| Audit logging | Write protected, append-only audit records for privileged actions and access changes. Store the actor and necessary resource identifiers, action, outcome, timestamp, and correlation ID. Restrict audit access, review retention, and omit secrets, raw claims evidence, and unnecessary personal information. |
+
+[Administrative roles and API](architecture.md#administrative-identity-and-api) · [Keycloak Server Administration Guide](https://www.keycloak.org/docs/latest/server_admin/) · [Google Search documentation on noindex](https://developers.google.com/search/docs/crawling-indexing/block-indexing)
+
+## Moderation and deletion
+
+Routine post removal uses soft deletion where appropriate. Mark the report ineligible and enforce its eligibility when reading public search results, computing or serving AI matches, sending notifications, and continuing active recovery. Cancel pending notifications where possible and remove ineligible items from active views and cached projections. An authorized restoration rechecks eligibility before a report can appear in those flows again.
+
+Permanent deletion follows an authorized retention and deletion policy. Verify the request and revoke active sessions and device notification tokens. Disable or remove the Keycloak account and its authentication credentials as required by the policy. Cover user profiles, reports, uploaded media, derived AI embeddings, and associated personal information, including identifiers in caches, indexes, backups, and downstream processors. Document exceptions and expiry for retained records, and keep only necessary evidence that the deletion was carried out.
+
+Test that removal takes effect across all four workflows, pending delivery cannot publish new notifications about ineligible reports, and deletion reaches identity, storage, and derived data. Verify that unauthorized users cannot restore reports, permanently delete accounts, change privileges, or read audit records.

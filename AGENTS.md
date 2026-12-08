@@ -32,6 +32,7 @@ Examples:
 
 - `feature/project-foundation`
 - `feature/backend-initialization`
+- `feature/private-admin-architecture`
 - `feature/user-authentication`
 - `feature/web-application`
 - `feature/mobile-application`
@@ -83,6 +84,13 @@ For every development task:
 - Never introduce hardcoded credentials.
 - Never commit environment secrets, private datasets or user-uploaded media.
 - Do not expand beyond the requested implementation scope.
+
+### Frontend and authorization boundaries
+
+- Keep `web/` and `mobile/` user-facing. Keep platform administrative login, navigation, controls, and API bindings in the independently deployed `admin/` application. Institution users remain scoped to their assigned institutions.
+- Use one shared FastAPI backend and PostgreSQL database. Reserve `/api/v1/admin/` for administration and require server-side role, permission, and object checks on every administrative endpoint.
+- Require provisioned staff identities, a separate Keycloak administrator client, and MFA for portal access. Allow only authorized `SUPER_ADMIN` accounts to grant or revoke portal privileges.
+- Require confirmation and an audit record for destructive or high-risk administrative actions. Verify the essential administrator controls before public beta. [Architecture](docs/architecture.md#administrative-identity-and-api) · [Public beta requirements](docs/development-roadmap.md#public-beta-gate)
 
 ## 5. Mandatory Testing
 
