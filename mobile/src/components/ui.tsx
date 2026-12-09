@@ -1,6 +1,6 @@
 import { Link, type Href } from "expo-router";
 import type { LucideIcon } from "lucide-react-native";
-import type { PropsWithChildren } from "react";
+import type { ComponentProps, PropsWithChildren } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -69,17 +69,26 @@ type ActionProps = {
   disabled?: boolean;
 } & ({ href: Href; onPress?: never } | { href?: never; onPress: () => void });
 
+type StyledPressableProps = Omit<ComponentProps<typeof Pressable>, "style"> & {
+  pressableStyle: ComponentProps<typeof Pressable>["style"];
+};
+
+// Expo Router's Slot merges style as an object. Pass the callback directly to Pressable.
+export function StyledPressable({ pressableStyle, ...props }: StyledPressableProps) {
+  return <Pressable {...props} style={pressableStyle} />;
+}
+
 export function Action({ label, icon: Icon, variant = "primary", href, onPress, disabled }: ActionProps) {
   const { colors } = usePalette();
   const primary = variant === "primary";
   const color = primary ? colors.onPrimary : colors.teal;
   const action = (
-    <Pressable
+    <StyledPressable
       accessibilityRole={href ? "link" : "button"}
       accessibilityState={disabled ? { disabled: true } : undefined}
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [
+      pressableStyle={({ pressed }) => [
         styles.action,
         {
           opacity: disabled ? 0.55 : pressed ? 0.76 : 1,
@@ -90,7 +99,7 @@ export function Action({ label, icon: Icon, variant = "primary", href, onPress, 
     >
       {Icon && <Icon size={19} strokeWidth={2} color={color} accessible={false} />}
       <Text style={[styles.actionLabel, { color }]}>{label}</Text>
-    </Pressable>
+    </StyledPressable>
   );
   return href ? <Link href={href} asChild>{action}</Link> : action;
 }

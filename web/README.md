@@ -51,6 +51,8 @@ Run the existing FastAPI service on port 8000 for live checks. For full readines
 
 Sign-in, reporting, search, matching, messaging, notifications, store listings, and the private portal are future work. The public site has no account forms, analytics, tracking, or direct database access.
 
+The homepage reporting cards follow the browser’s light or dark preference. Each card links to its existing development placeholder and reflows to a single column when space is limited.
+
 ## Tests
 
 ```bash
@@ -63,4 +65,4 @@ npm run test:e2e
 npm audit
 ```
 
-Tests run without a database. Browser tests launch the production build with an unavailable upstream and verify public navigation, keyboard behavior, responsive layouts, and accessibility checks. Set `REFIND_SCREENSHOT_DIR` to write optional desktop and mobile screenshots during the browser suite. [Web CI](../.github/workflows/web.yml)
+Tests run without a database. Browser tests launch the production build with an unavailable upstream and verify public navigation, keyboard behavior, responsive layouts, and accessibility checks. Set `REFIND_SCREENSHOT_DIR` to save desktop, tablet, and mobile reporting screenshots in light and dark modes during the browser suite. [Web CI](../.github/workflows/web.yml)

@@ -12,10 +12,21 @@ describe("public pages", () => {
     render(<Home />);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Lost something? Let's find it.");
     expect(screen.getByRole("img", { name: /keys, an earbud case/i })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Report Lost Item" })).toHaveAttribute("href", "/report/lost");
-    expect(screen.getByRole("link", { name: "Report Found Item" })).toHaveAttribute("href", "/report/found");
     expect(screen.getByRole("heading", { name: "How it will work" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "What we’re building" })).toBeInTheDocument();
+  });
+
+  it.each([
+    ["I Lost an Item", "Report Lost Item", "Find your missing belongings.", "/report/lost"],
+    ["I Found an Item", "Report Found Item", "Help return something to its owner.", "/report/found"],
+  ])("renders %s as a single accessible card link", (title, label, description, route) => {
+    render(<Home />);
+    const card = within(screen.getByRole("list", { name: "Reporting options" })).getByRole("link", { name: label });
+    expect(card).toHaveAttribute("href", route);
+    expect(card).toHaveAccessibleDescription(description);
+    expect(within(card).getByRole("heading", { name: title })).toBeVisible();
+    expect(card.querySelector("a, button")).toBeNull();
+    expect(card.querySelector("svg")).toHaveAttribute("width", "38");
   });
 
   it("provides public desktop links and a native mobile popover trigger", () => {

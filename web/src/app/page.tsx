@@ -1,7 +1,8 @@
-import { HandHeart, ScanSearch, ShieldCheck, Smartphone } from "lucide-react";
+import { ScanSearch, ShieldCheck, Smartphone } from "lucide-react";
 import Link from "next/link";
 import { Features, StoreAvailability, Workflow } from "@/components/content";
 import { HeroArt } from "@/components/hero-art";
+import { ReportActions } from "@/components/report-actions";
 import { Button } from "@/components/ui/button";
 
 export default function Home() {
@@ -15,10 +16,7 @@ export default function Home() {
             ReFind AI is designed to connect people who lose something with people who find it,
             using photos, descriptions, and location to uncover likely matches.
           </p>
-          <div className="hero-actions">
-            <Button asChild><Link href="/report/lost"><ScanSearch aria-hidden="true" /> Report Lost Item</Link></Button>
-            <Button asChild variant="outline"><Link href="/report/found"><HandHeart aria-hidden="true" /> Report Found Item</Link></Button>
-          </div>
+          <ReportActions />
           <Link href="/download" className="text-link hero-download"><Smartphone size={18} aria-hidden="true" /> Explore the mobile app</Link>
         </div>
         <HeroArt />
