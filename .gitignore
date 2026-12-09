@@ -83,3 +83,7 @@ tmp/
 .DS_Store
 .idea/
 .vscode/
+
+# Web test artifacts
+/web/test-results/
+/web/playwright-report/

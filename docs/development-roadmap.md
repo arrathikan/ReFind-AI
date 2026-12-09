@@ -1,13 +1,13 @@
 # Development roadmap
 
-Step 1 establishes the repository and its development workflow. Step 2 delivers the FastAPI process, status endpoints, and backend CI. Step 3 implements local PostgreSQL infrastructure, migrations, and database readiness. Later milestones are planned. Load real user data only after the relevant privacy and security controls have been implemented and verified.
+Step 1 establishes the repository and its development workflow. Step 2 delivers the FastAPI process, status endpoints, and backend CI. Step 3 implements local PostgreSQL infrastructure, migrations, and database readiness. Step 4 implements the public website foundation. Later milestones are planned. Load real user data only after the relevant privacy and security controls have been implemented and verified.
 
 | Phase | Planned milestone |
 | --- | --- |
 | 1 · Foundation | Organize the monorepo and agree on shared architecture, privacy, and contribution practices. |
 | 2 · Backend foundation | Implemented FastAPI, liveness and status endpoints, OpenAPI, and backend CI. |
 | 3 · Database infrastructure | Implemented local PostgreSQL 17, PostGIS, pgvector, restricted database roles, asynchronous sessions, Alembic, and database readiness. Keycloak, object-level authorization, and business tables remain planned. |
-| 4 · Frontend foundations | Plan independent website, mobile, and private admin deployments. Initialize TypeScript workspace tooling and the Next.js and Expo shells. Verify shared accounts for the website and mobile app and separate staff sign-in for the admin portal. |
+| 4 · Public website foundation | Implemented the public Next.js shell, information pages, development placeholders, FastAPI service checks, and Web CI. Independent Expo and private admin applications, shared accounts, and staff sign-in remain planned. |
 | 5 · Reporting, search, and moderation | Implement lost and found reports, sanitized public views, private media intake, and location-aware search. Establish staff roles, report review and removal, and report eligibility for downstream workflows. |
 | 6 · Processing and notifications | Add RabbitMQ jobs and synchronized notifications with opt-in Expo Push Service and Web Push delivery. |
 | 7 · Matching and localization | Establish retrieval baselines, add visual and cross-modal embeddings, validate Tamil, Sinhala, and English support, and evaluate custom ranking and instance similarity models. |

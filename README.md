@@ -17,7 +17,7 @@ Unlike traditional lost-and-found systems that rely on manual searches and fragm
 
 The planned public website, Android and iOS app, and separately deployed private administrator portal share one FastAPI backend and PostgreSQL database. Ordinary users share an account across the website and mobile app. Administrators use a dedicated Keycloak client and mandatory MFA. [Private administrator portal](admin/README.md)
 
-**Current status** · The Python 3.12 and FastAPI service runs locally and exposes liveness, database readiness, status, and OpenAPI documentation. Local Docker PostgreSQL, PostGIS, pgvector, and Alembic are available. The website, mobile app, private admin portal, identity, business tables, and AI features are planned. [Backend setup](backend/README.md)
+**Current status** · The Python 3.12 and FastAPI service runs locally and exposes liveness, database readiness, status, and OpenAPI documentation. Local Docker PostgreSQL, PostGIS, pgvector, and Alembic are available. The public website provides information pages, app availability, and development placeholders. Mobile, the private admin portal, identity, business tables, and AI features remain planned. [Website setup](web/README.md) [Backend setup](backend/README.md)
 
 ## Planned Features
 
@@ -158,7 +158,7 @@ Personal contact information and private ownership evidence will not be publicly
 
 ## Development Roadmap
 
-Steps 1 through 3 establish the repository, backend service, and PostgreSQL foundations. Essential administrative security, moderation, and auditing must be verified before public beta. [Development roadmap](docs/development-roadmap.md)
+Steps 1 through 4 establish the repository, backend service, PostgreSQL, and public website foundations. Essential administrative security, moderation, and auditing must be verified before public beta. [Development roadmap](docs/development-roadmap.md)
 
 ## Getting Started
 
@@ -181,11 +181,21 @@ The default API address is `http://127.0.0.1:8000`. For database readiness, conf
 
 Never commit credentials, private datasets, model secrets, or user-uploaded media to the repository.
 
+To start the public website from the repository root, install Node.js 26 LTS and run:
+
+```bash
+cd web
+npm ci
+npm run dev
+```
+
+Open `http://localhost:3000`. The site can be browsed with the backend stopped. [Website setup and testing](web/README.md)
+
 ## Application Availability
 
 | Platform | Status |
 | --- | --- |
-| Website | Planned |
+| Website | Public foundation available for local development |
 | Android | Planned |
 | iOS | Planned |
 

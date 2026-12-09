@@ -1,6 +1,6 @@
 # Product requirements
 
-All product capabilities on this page are planned. The backend foundation provides HTTP liveness, database readiness, status, and API documentation. Local PostgreSQL infrastructure and migration tracking are available.
+The public website serves its homepage, information pages, app availability, and development placeholders for reporting and search. Product workflows remain planned. The backend foundation provides HTTP liveness, database readiness, status, and API documentation. Local PostgreSQL infrastructure and migration tracking are available. [Public website routes](../web/README.md#routes)
 
 ## Applications
 
