@@ -4,4 +4,6 @@ Backend CI runs on pull requests and pushes to `main`. It installs Python 3.12 d
 
 Web CI runs linting, strict TypeScript checking, dependency advisory review, Vitest, a production Next.js build, and Playwright on pull requests and pushes to `main`. [Web CI](web.yml)
 
+Mobile CI verifies locked installs, ESLint, strict TypeScript, Jest, Expo compatibility and diagnostics, and Android and iOS Metro exports. [Mobile CI](mobile.yml)
+
 Future release workflows will use environment-specific approvals and scoped, short-lived credentials where supported. Mobile builds will use Expo EAS.

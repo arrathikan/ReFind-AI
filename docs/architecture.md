@@ -1,10 +1,16 @@
 # System architecture
 
-**Status** · The public website, FastAPI service, and local PostgreSQL foundations are implemented. The system context below also shows planned identity, client, and product integrations.
+**Status** · The public website, Expo mobile app, FastAPI service, and local PostgreSQL foundations are implemented. The system context below also shows planned identity, client, and product integrations.
 
 ## Public website foundation
 
 The Next.js App Router in `web/` serves the public homepage, information pages, release availability, and development placeholders. Contact checks the existing liveness, readiness, and status routes from the Next.js server using a validated origin and bounded requests. Visitors can browse public pages during an outage. PostgreSQL is accessed only through FastAPI. Shared product data and authenticated features remain planned. [Public website setup](../web/README.md)
+
+## Mobile application foundation
+
+The Expo Router app in `mobile/` provides Home, Search, Notifications, and Profile tabs, with onboarding and dedicated report, match, messaging, settings, and information screens. It checks the same FastAPI liveness, readiness, and status contracts as the website. Mobile requests use the Expo native transport with URL validation and timeouts. The existing shared TypeScript packages contain design documentation, so each app adapts the same FastAPI response shapes for its own runtime. Settings handles outages and supports retry.
+
+The only persisted client value is an onboarding completion flag. Keycloak Authorization Code with PKCE, Expo SecureStore token storage, and push delivery through Expo Push Service, FCM, and APNs remain future integrations. [Mobile setup](../mobile/README.md)
 
 ## Implemented HTTP foundation
 
