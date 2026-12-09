@@ -2,13 +2,13 @@
 export const reportActionColors = {
   light: {
     lost: {
-      background: "#eef0ff",
-      foreground: "#2e2a70",
-      iconBackground: "#dbdfff",
-      icon: "#45399d",
-      border: "#6a65ad",
-      pressed: "#e1e4ff",
-      focus: "#45399d",
+      background: "#eef7d9",
+      foreground: "#294518",
+      iconBackground: "#dcecb7",
+      icon: "#45601c",
+      border: "#66833d",
+      pressed: "#e2efbe",
+      focus: "#45601c",
     },
     found: {
       background: "#e8f7ef",
@@ -22,13 +22,13 @@ export const reportActionColors = {
   },
   dark: {
     lost: {
-      background: "#dadcf9",
-      foreground: "#2e2a70",
-      iconBackground: "#c9cdf5",
-      icon: "#45399d",
-      border: "#6a65ad",
-      pressed: "#ccd0f5",
-      focus: "#c6b8ff",
+      background: "#ddecba",
+      foreground: "#294518",
+      iconBackground: "#c9dd9a",
+      icon: "#405b16",
+      border: "#66833d",
+      pressed: "#cee1a2",
+      focus: "#d8efaa",
     },
     found: {
       background: "#1b3027",

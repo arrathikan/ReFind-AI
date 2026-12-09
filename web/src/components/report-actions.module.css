@@ -9,13 +9,13 @@
 
 /* Keep these action colors aligned with the mobile reporting palette. */
 .lost {
-  --report-background: #eef0ff;
-  --report-foreground: #2e2a70;
-  --report-icon-background: #dbdfff;
-  --report-icon-color: #45399d;
-  --report-border: #6a65ad;
-  --report-hover: #e7e9ff;
-  --report-pressed: #e1e4ff;
+  --report-background: #eef7d9;
+  --report-foreground: #294518;
+  --report-icon-background: #dcecb7;
+  --report-icon-color: #45601c;
+  --report-border: #66833d;
+  --report-hover: #e8f3ca;
+  --report-pressed: #e2efbe;
 }
 
 .found {
@@ -30,13 +30,13 @@
 
 @media (prefers-color-scheme: dark) {
   .lost {
-    --report-background: #dadcf9;
-    --report-foreground: #2e2a70;
-    --report-icon-background: #c9cdf5;
-    --report-icon-color: #45399d;
-    --report-border: #6a65ad;
-    --report-hover: #d3d6f7;
-    --report-pressed: #ccd0f5;
+    --report-background: #ddecba;
+    --report-foreground: #294518;
+    --report-icon-background: #c9dd9a;
+    --report-icon-color: #405b16;
+    --report-border: #66833d;
+    --report-hover: #d5e7ae;
+    --report-pressed: #cee1a2;
   }
 
   .found {
