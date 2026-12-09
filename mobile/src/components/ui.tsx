@@ -1,6 +1,6 @@
 import { Link, type Href } from "expo-router";
 import type { LucideIcon } from "lucide-react-native";
-import type { ComponentProps, PropsWithChildren } from "react";
+import { type PropsWithChildren, useState } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -69,37 +69,32 @@ type ActionProps = {
   disabled?: boolean;
 } & ({ href: Href; onPress?: never } | { href?: never; onPress: () => void });
 
-type StyledPressableProps = Omit<ComponentProps<typeof Pressable>, "style"> & {
-  pressableStyle: ComponentProps<typeof Pressable>["style"];
-};
-
-// Expo Router's Slot merges style as an object. Pass the callback directly to Pressable.
-export function StyledPressable({ pressableStyle, ...props }: StyledPressableProps) {
-  return <Pressable {...props} style={pressableStyle} />;
-}
-
 export function Action({ label, icon: Icon, variant = "primary", href, onPress, disabled }: ActionProps) {
   const { colors } = usePalette();
+  const [pressed, setPressed] = useState(false);
   const primary = variant === "primary";
   const color = primary ? colors.onPrimary : colors.teal;
   const action = (
-    <StyledPressable
+    <Pressable
       accessibilityRole={href ? "link" : "button"}
       accessibilityState={disabled ? { disabled: true } : undefined}
       disabled={disabled}
       onPress={onPress}
-      pressableStyle={({ pressed }) => [
+      onPressIn={() => setPressed(true)}
+      onPressOut={() => setPressed(false)}
+      // Router Slot and NativeWind merge style objects.
+      style={StyleSheet.flatten([
         styles.action,
         {
           opacity: disabled ? 0.55 : pressed ? 0.76 : 1,
           backgroundColor: primary ? colors.primary : variant === "quiet" ? "transparent" : colors.surface,
           borderColor: variant === "outline" ? colors.border : "transparent",
         },
-      ]}
+      ])}
     >
       {Icon && <Icon size={19} strokeWidth={2} color={color} accessible={false} />}
       <Text style={[styles.actionLabel, { color }]}>{label}</Text>
-    </StyledPressable>
+    </Pressable>
   );
   return href ? <Link href={href} asChild>{action}</Link> : action;
 }

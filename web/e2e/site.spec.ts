@@ -132,8 +132,9 @@ for (const colorScheme of ["light", "dark"] as const) {
       const reports = page.getByRole("list", { name: "Reporting options" });
       const lost = reports.getByRole("link", { name: "Report Lost Item", exact: true });
       const found = reports.getByRole("link", { name: "Report Found Item", exact: true });
-      await expect(lost).toHaveCSS("background-color", colorScheme === "light" ? "rgb(238, 247, 217)" : "rgb(221, 236, 186)");
-      await expect(found).toHaveCSS("background-color", colorScheme === "light" ? "rgb(232, 247, 239)" : "rgb(27, 48, 39)");
+      const background = colorScheme === "light" ? "rgb(232, 247, 239)" : "rgb(27, 48, 39)";
+      await expect(lost).toHaveCSS("background-color", background);
+      await expect(found).toHaveCSS("background-color", background);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
       const first = (await lost.boundingBox())!;
       const second = (await found.boundingBox())!;

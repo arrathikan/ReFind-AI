@@ -3,7 +3,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, within } from "@testing-library/react-native";
 import { Slot } from "expo-router";
 import { renderRouter } from "expo-router/testing-library";
-import { useColorScheme, useWindowDimensions } from "react-native";
+import { cssInterop } from "nativewind";
+import { Pressable, useColorScheme, useWindowDimensions } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import TabLayout from "@/app/(tabs)/_layout";
 import HomeRoute from "@/app/(tabs)/index";
@@ -18,6 +19,9 @@ import { ServiceCard } from "@/features/service-card";
 import { ONBOARDING_KEY, OnboardingProvider } from "@/lib/onboarding";
 import { getServiceStatus } from "@/lib/service-status";
 import { reportActionColors } from "@/theme/report-actions";
+
+// NativeWind skips built-in component registration under Jest.
+cssInterop(Pressable, { className: "style" });
 
 jest.mock("@/lib/service-status", () => ({ getServiceStatus: jest.fn() }));
 jest.mock("@/components/animated-view", () => ({
@@ -86,14 +90,20 @@ it.each(["light", "dark"] as const)("renders both enabled report cards in %s mod
   const lost = await screen.findByRole("link", { name: "Report Lost Item" });
   const found = screen.getByRole("link", { name: "Report Found Item" });
   for (const [card, kind, title] of [[lost, "lost", "I Lost an Item"], [found, "found", "I Found an Item"]] as const) {
-    const colors = reportActionColors[scheme][kind];
+    const colors = reportActionColors[scheme];
+    const surface = screen.getByTestId(`report-${kind}-surface`);
     expect(card).toBeEnabled();
-    expect(card).toHaveStyle({ backgroundColor: colors.background, borderColor: colors.border });
+    expect(card).toHaveStyle({ padding: 14, flexGrow: 1 });
+    expect(surface).toHaveStyle({ backgroundColor: colors.background, borderColor: colors.border, borderRadius: 18 });
     expect(within(card).getByText(title)).toHaveStyle({ color: colors.foreground });
     expect(within(card).getByTestId(`report-${kind}-icon`, { includeHiddenElements: true })).toBeTruthy();
     await fireEvent(card, "focus");
-    expect(card).toHaveStyle({ outlineColor: colors.focus, outlineWidth: 3 });
+    expect(surface).toHaveStyle({ outlineColor: colors.focus, outlineWidth: 3 });
     await fireEvent(card, "blur");
+    await fireEvent(card, "pressIn");
+    expect(surface).toHaveStyle({ backgroundColor: colors.pressed });
+    await fireEvent(card, "pressOut");
+    expect(surface).toHaveStyle({ backgroundColor: colors.background });
   }
 });
 
@@ -105,6 +115,14 @@ it.each([[350, 1, "row"], [280, 1, "column"], [350, 2, "column"]] as const)(
     const cards = await screen.findByTestId("report-actions");
     await fireEvent(cards, "layout", { nativeEvent: { layout: { width } } });
     expect(cards).toHaveStyle({ flexDirection: direction });
+    for (const kind of ["lost", "found"]) {
+      expect(screen.getByTestId(`report-${kind}-surface`).props.style).toBeDefined();
+      if (direction === "row") {
+        expect(screen.getByTestId(`report-${kind}-surface`)).toHaveStyle({
+          flexBasis: 0, flexGrow: 1, flexShrink: 1, minWidth: 0,
+        });
+      }
+    }
   },
 );
 

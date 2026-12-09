@@ -29,7 +29,7 @@ function ReportActionCard({ kind }: { kind: keyof typeof actions }) {
       href={href}
       aria-labelledby={`${id}-label`}
       aria-describedby={`${id}-description`}
-      className={`${styles.link} ${styles[kind]}`}
+      className={styles.link}
     >
       <article className={styles.card}>
         <span className={styles.icon} aria-hidden="true"><Icon size={38} strokeWidth={1.8} /></span>
