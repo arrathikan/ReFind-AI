@@ -1,8 +1,9 @@
-import { BellRing, HandHeart, ScanSearch, ShieldCheck, Sparkles } from "lucide-react-native";
+import { BellRing, ShieldCheck, Sparkles } from "lucide-react-native";
 import { Image, StyleSheet, View } from "react-native";
 import { FadeInView } from "@/components/animated-view";
 import { Brand } from "@/components/brand";
-import { Action, Card, Copy, IconTile, Lead, Page } from "@/components/ui";
+import { Action, Card, Copy, IconTile, Page } from "@/components/ui";
+import { ReportActions } from "@/features/report-actions";
 import { usePalette } from "@/theme/colors";
 
 import artwork from "../../assets/recovery-hero.webp";
@@ -12,11 +13,12 @@ export function HomeScreen() {
   return (
     <Page safeTop tabScreen>
       <Brand />
-      <Lead
-        eyebrow="Welcome to ReFind AI"
-        title={"Lost something?\nLet's find it."}
-        description="A lost-and-found app in development, designed to reconnect people who lose things with people who find them."
-      />
+      <View style={styles.intro}>
+        <Copy variant="eyebrow">Welcome to ReFind AI</Copy>
+        <Copy variant="display" style={styles.title}>Lost or found something?</Copy>
+        <Copy>Find what you lost or help someone get it back.</Copy>
+      </View>
+      <ReportActions />
       <FadeInView style={[styles.artwork, { backgroundColor: colors.panel, borderColor: colors.border }]}>
         <Image
           source={artwork}
@@ -27,11 +29,6 @@ export function HomeScreen() {
           resizeMode="cover"
         />
       </FadeInView>
-
-      <View style={styles.actions}>
-        <Action href="/report/lost" label="Report Lost Item" icon={ScanSearch} />
-        <Action href="/report/found" label="Report Found Item" icon={HandHeart} variant="outline" />
-      </View>
 
       <View style={styles.features}>
         <Copy variant="heading">Built around recovery</Copy>
@@ -59,8 +56,9 @@ export function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  artwork: { aspectRatio: 1.8, borderRadius: 21, borderWidth: 1, overflow: "hidden" },
+  intro: { gap: 5 },
+  title: { fontSize: 30, lineHeight: 36, letterSpacing: -1.15 },
+  artwork: { aspectRatio: 2.4, borderRadius: 18, borderWidth: 1, overflow: "hidden" },
   image: { width: "100%", height: "100%" },
-  actions: { gap: 9 },
   features: { gap: 12, paddingTop: 6 },
 });

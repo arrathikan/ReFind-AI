@@ -49,6 +49,7 @@ For database readiness, run the existing Compose commands from `infrastructure/d
 - Bottom tabs for Home, Search, Notifications, and Profile.
 - Skippable onboarding, lost and found report placeholders, AI Matches, Messages, Settings, About, and Privacy.
 - A loading indicator, empty states, safe error messages, and a not-found fallback.
+- The Home screen places lost and found action cards above the recovery artwork. The cards follow the device theme and stack when the available width or accessibility text size requires more space.
 - Report placeholders describe planned photo uploads, camera capture, text, audio, video, categories, characteristics, approximate locations, dates, and private evidence.
 
 The app stores one non-sensitive onboarding completion flag. The foundation has no device permission requests, personal data forms, analytics, messaging, real reports, authentication, or administrative controls.

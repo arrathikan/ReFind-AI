@@ -1,0 +1,99 @@
+.actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
+  gap: .625rem;
+  margin-block: 1.35rem .45rem;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  /* Keep these action colors aligned with the mobile reporting palette. */
+  --report-background: #e8f7ef;
+  --report-foreground: #104d36;
+  --report-icon-background: #c9edda;
+  --report-icon-color: #146344;
+  --report-border: #57866e;
+  --report-hover: #def2e7;
+  --report-pressed: #d5efe1;
+  --report-focus: #0b7165;
+  color-scheme: light dark;
+  display: flex;
+  block-size: 100%;
+  border: 1px solid var(--report-border);
+  border-radius: 1.075rem;
+  background: var(--report-background);
+  color: var(--report-foreground);
+  text-decoration: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  .link {
+    --report-background: #1b3027;
+    --report-foreground: #cceede;
+    --report-icon-background: #294737;
+    --report-icon-color: #9ce5bf;
+    --report-border: #72a58b;
+    --report-hover: #20372c;
+    --report-pressed: #263e32;
+  }
+}
+
+.card {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  gap: .4rem;
+  inline-size: 100%;
+  min-block-size: 11.75rem;
+  padding: clamp(.75rem, 1.35vw, 1rem);
+  overflow-wrap: anywhere;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  inline-size: 3.5rem;
+  block-size: 3.5rem;
+  margin-block-end: .25rem;
+  border-radius: .8rem;
+  background: var(--report-icon-background);
+  color: var(--report-icon-color);
+}
+
+.card h2 { font-size: 1.2rem; font-weight: 850; letter-spacing: -.035em; line-height: 1.2; }
+.card p { font-size: .875rem; line-height: 1.45; }
+
+.action {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  margin-block-start: .25rem;
+  font-size: .84rem;
+  font-weight: 850;
+  line-height: 1.25;
+}
+
+.action svg { flex: none; }
+
+.link:focus-visible {
+  outline: 3px solid var(--report-focus);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .link:hover { background: var(--report-hover); }
+  .link:hover .action span { text-decoration: underline; text-underline-offset: .18em; }
+}
+
+.link:active { background: var(--report-pressed); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .link { transition: background-color 150ms ease; }
+  .action svg { transition: translate 150ms ease; }
+  .link:is(:hover, :focus-visible) .action svg { translate: .15rem 0; }
+}
+
+@media (forced-colors: active) {
+  .link { border-color: LinkText; }
+  .link:focus-visible { outline-color: Highlight; }
+}

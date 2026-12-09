@@ -1,6 +1,6 @@
 import { Link, type Href } from "expo-router";
 import type { LucideIcon } from "lucide-react-native";
-import type { PropsWithChildren } from "react";
+import { type PropsWithChildren, useState } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -71,6 +71,7 @@ type ActionProps = {
 
 export function Action({ label, icon: Icon, variant = "primary", href, onPress, disabled }: ActionProps) {
   const { colors } = usePalette();
+  const [pressed, setPressed] = useState(false);
   const primary = variant === "primary";
   const color = primary ? colors.onPrimary : colors.teal;
   const action = (
@@ -79,14 +80,17 @@ export function Action({ label, icon: Icon, variant = "primary", href, onPress, 
       accessibilityState={disabled ? { disabled: true } : undefined}
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [
+      onPressIn={() => setPressed(true)}
+      onPressOut={() => setPressed(false)}
+      // Router Slot and NativeWind merge style objects.
+      style={StyleSheet.flatten([
         styles.action,
         {
           opacity: disabled ? 0.55 : pressed ? 0.76 : 1,
           backgroundColor: primary ? colors.primary : variant === "quiet" ? "transparent" : colors.surface,
           borderColor: variant === "outline" ? colors.border : "transparent",
         },
-      ]}
+      ])}
     >
       {Icon && <Icon size={19} strokeWidth={2} color={color} accessible={false} />}
       <Text style={[styles.actionLabel, { color }]}>{label}</Text>

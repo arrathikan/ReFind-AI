@@ -67,10 +67,25 @@ test("public navigation and footer reach the identified pages", async ({ page })
   await expect(page).toHaveURL("/contact");
 });
 
-test("lost and found actions route to safe placeholders", async ({ page }) => {
+test("keyboard and the full card surface open the report placeholders", async ({ page }) => {
   for (const [label, route] of [["Report Lost Item", "/report/lost"], ["Report Found Item", "/report/found"]]) {
     await page.goto("/");
-    await page.getByRole("link", { name: label, exact: true }).click();
+    const card = page.getByRole("link", { name: label, exact: true });
+    await expect(card).toBeVisible();
+    if (route.endsWith("lost")) {
+      await page.keyboard.press("Tab");
+      await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
+      await page.keyboard.press("Enter");
+      await page.keyboard.press("Tab");
+      await expect(card).toBeFocused();
+      await expect(card).toHaveCSS("outline-style", "solid");
+      await page.keyboard.press("Enter");
+    } else {
+      const bounds = (await card.boundingBox())!;
+      await card.hover({ position: { x: bounds.width - 8, y: bounds.height - 8 } });
+      await expect(card).toHaveCSS("background-color", "rgb(222, 242, 231)");
+      await card.click({ position: { x: bounds.width - 8, y: bounds.height - 8 } });
+    }
     await expect(page).toHaveURL(route);
     await expect(page.getByRole("heading", { name: "In development" })).toBeVisible();
     await expect(page.locator("form, input, textarea")).toHaveCount(0);
@@ -105,15 +120,54 @@ test("mobile navigation opens, light dismisses via Escape, and allows navigation
   await expect(nav.getByRole("link", { name: "Download App" })).toHaveCount(0);
 });
 
-test("desktop, tablet, and narrow mobile fit the viewport and are accessible", async ({ page }) => {
-  for (const width of [1440, 768, 320]) {
-    await page.setViewportSize({ width, height: 900 });
-    await page.goto("/");
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-    await expect(page.getByRole("link", { name: "Report Lost Item" })).toBeVisible();
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`reports fit desktop, tablet and mobile in ${colorScheme} mode`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    for (const [device, width, height] of [
+      ["desktop", 1440, 900], ["tablet", 768, 900], ["mobile", 390, 844], ["narrow", 320, 740],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await page.goto("/");
+      await page.evaluate(() => document.fonts.ready);
+      const reports = page.getByRole("list", { name: "Reporting options" });
+      const lost = reports.getByRole("link", { name: "Report Lost Item", exact: true });
+      const found = reports.getByRole("link", { name: "Report Found Item", exact: true });
+      const background = colorScheme === "light" ? "rgb(232, 247, 239)" : "rgb(27, 48, 39)";
+      await expect(lost).toHaveCSS("background-color", background);
+      await expect(found).toHaveCSS("background-color", background);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      const first = (await lost.boundingBox())!;
+      const second = (await found.boundingBox())!;
+      if (device === "narrow") {
+        expect(second.y).toBeGreaterThanOrEqual(first.y + first.height);
+      } else {
+        expect(first.y).toBe(second.y);
+        expect(first.height).toBe(second.height);
+        expect(first.width).toBeCloseTo(second.width, 0);
+        expect(second.y + second.height).toBeLessThan(height);
+      }
+      const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+      expect(results.violations).toEqual([]);
+      await screenshot(page, `report-${device}-${colorScheme}.png`);
+    }
+  });
+}
+
+test("report cards reflow with double-sized browser text", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.evaluate(() => { document.documentElement.style.fontSize = "200%"; });
+  const lost = page.getByRole("link", { name: "Report Lost Item" });
+  const found = page.getByRole("link", { name: "Report Found Item" });
+  await expect(lost).toBeVisible();
+  await expect(found).toBeVisible();
+  const first = (await lost.boundingBox())!;
+  const second = (await found.boundingBox())!;
+  expect(second.y).toBeGreaterThanOrEqual(first.y + first.height);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  for (const card of [lost, found]) {
+    expect(await card.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
   }
-  const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
-  expect(results.violations).toEqual([]);
 });
 
 test("unknown pages return a branded 404 with a route home", async ({ page }) => {
