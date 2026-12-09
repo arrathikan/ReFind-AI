@@ -15,9 +15,9 @@ ReFind AI is an intelligent lost-and-found platform designed to automatically co
 
 Unlike traditional lost-and-found systems that rely on manual searches and fragmented announcements, ReFind AI is designed to combine visual recognition, semantic understanding, geographical intelligence, and machine learning to identify potential matches and notify users automatically.
 
-The planned public website, Android and iOS app, and separately deployed private administrator portal share one FastAPI backend and PostgreSQL database. Ordinary users share an account across the website and mobile app. Administrators use a dedicated Keycloak client and mandatory MFA. [Private administrator portal](admin/README.md)
+The public website and Android and iOS app foundations use one FastAPI backend. The separately deployed private administrator portal will share the same API and PostgreSQL database. Shared user accounts and a dedicated administrator Keycloak client with mandatory MFA are planned. [Private administrator portal](admin/README.md)
 
-**Current status** · The Python 3.12 and FastAPI service runs locally and exposes liveness, database readiness, status, and OpenAPI documentation. Local Docker PostgreSQL, PostGIS, pgvector, and Alembic are available. The public website provides information pages, app availability, and development placeholders. Mobile, the private admin portal, identity, business tables, and AI features remain planned. [Website setup](web/README.md) [Backend setup](backend/README.md)
+**Current status** · The Python 3.12 and FastAPI service runs locally and exposes liveness, database readiness, status, and OpenAPI documentation. Local Docker PostgreSQL, PostGIS, pgvector, and Alembic are available. The public website provides information pages, app availability, and development placeholders. The mobile foundation provides Expo navigation, onboarding, service checks, and development placeholders. The private admin portal, identity, business tables, and AI features remain planned. [Mobile setup](mobile/README.md) [Website setup](web/README.md) [Backend setup](backend/README.md)
 
 ## Planned Features
 
@@ -126,7 +126,7 @@ ReFind-AI/
 ├── tests/                  # Integration and end-to-end tests
 ├── docs/                   # Technical documentation
 ├── scripts/                # Development automation
-├── .github/workflows/      # Backend CI and workflow documentation
+├── .github/workflows/      # Backend, web, and mobile CI
 ├── .editorconfig           # Shared editor defaults
 ├── .env.example            # Environment configuration template
 ├── .gitignore
@@ -158,7 +158,7 @@ Personal contact information and private ownership evidence will not be publicly
 
 ## Development Roadmap
 
-Steps 1 through 4 establish the repository, backend service, PostgreSQL, and public website foundations. Essential administrative security, moderation, and auditing must be verified before public beta. [Development roadmap](docs/development-roadmap.md)
+Steps 1 through 5 establish the repository, backend service, PostgreSQL, public website, and mobile foundations. Essential administrative security, moderation, and auditing must be verified before public beta. [Development roadmap](docs/development-roadmap.md)
 
 ## Getting Started
 
@@ -191,13 +191,23 @@ npm run dev
 
 Open `http://localhost:3000`. The site can be browsed with the backend stopped. [Website setup and testing](web/README.md)
 
+From the repository root, run the Expo app with Node.js 26 LTS.
+
+```bash
+cd mobile
+npm ci
+npm start
+```
+
+Use SDK 58-compatible Expo Go or the platform simulator tooling. [Mobile setup and API addresses](mobile/README.md#install-and-start)
+
 ## Application Availability
 
 | Platform | Status |
 | --- | --- |
 | Website | Public foundation available for local development |
-| Android | Planned |
-| iOS | Planned |
+| Android | Mobile foundation available for local development |
+| iOS | Mobile foundation available for local development |
 
 The planned Download App page will show official Google Play and Apple App Store links and QR codes when the corresponding listings are live. [Website pages](docs/requirements.md#website-pages)
 
