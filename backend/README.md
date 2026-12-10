@@ -1,10 +1,10 @@
 # ReFind AI backend
 
-The shared FastAPI service exposes HTTP liveness, PostgreSQL readiness, application status, and configurable API documentation. The backend uses Python 3.12, Uvicorn, Pydantic, Pydantic Settings, and standard-library logging. SQLAlchemy and Psycopg provide asynchronous PostgreSQL access. Alembic manages schema revisions, and GeoAlchemy2 and pgvector support spatial and vector types. uv locks dependencies, HTTPX and Pytest exercise the API in-process, and Ruff checks linting and formatting. The exact dependency versions are recorded in [uv.lock](uv.lock).
+The shared FastAPI service exposes HTTP liveness, PostgreSQL readiness, application status, authenticated user profiles, and configurable API documentation. The backend uses Python 3.12, Uvicorn, Pydantic, Pydantic Settings, and standard-library logging. SQLAlchemy and Psycopg provide asynchronous PostgreSQL access. Alembic manages schema revisions, and GeoAlchemy2 and pgvector support spatial and vector types. uv locks dependencies, HTTPX and Pytest exercise the API in-process, and Ruff checks linting and formatting. The exact dependency versions are recorded in [uv.lock](uv.lock).
 
 ## Architecture
 
-`app/main.py` builds a FastAPI application with its own settings and a lifespan for startup and shutdown. `app/api/v1` contains versioned routes, and `app/schemas` defines response contracts. `app/core` handles settings, logging, and errors. The HTTP middleware supplies correlation IDs and security headers, enforces the configured CORS policy, and handles unexpected exceptions. `app/db` owns the connection pool, declarative metadata, and request-scoped sessions. Application code can use `get_session` as a FastAPI dependency and use `async with session.begin():` to commit on success and roll back on exception. Session cleanup rolls back uncommitted work. `app/models`, `app/services`, `app/repositories`, `app/security`, and `app/workers` reserve package boundaries for later work.
+`app/main.py` builds a FastAPI application with its own settings and a lifespan for startup and shutdown. `app/api/v1` contains versioned routes, and `app/schemas` defines response contracts. `app/core` handles settings, logging, and errors. The HTTP middleware supplies correlation IDs and security headers, enforces the configured CORS policy, and handles unexpected exceptions. `app/db` owns the connection pool, declarative metadata, and request-scoped sessions. Application code can use `get_session` as a FastAPI dependency and use `async with session.begin():` to commit on success and roll back on exception. Session cleanup rolls back uncommitted work. `app/models` and `app/repositories` manage profile persistence. `app/security` verifies OIDC access tokens and supplies the authenticated identity dependency.
 
 ## Local setup
 
@@ -100,4 +100,10 @@ Unit tests use HTTPX's ASGI transport and need no PostgreSQL instance. Run `../s
 
 ## Current scope
 
-The health endpoint measures process liveness. Readiness verifies PostgreSQL connectivity using the runtime role. Application tables, authentication, authorization, and rate limiting are planned. The shared backend reserves `/api/v1/admin/` in its design for future server-authorized private portal operations. Reporting, matching, messaging, and notifications are future product capabilities. [System architecture](../docs/architecture.md) · [Privacy and security](../docs/privacy-and-security.md)
+The health endpoint measures process liveness. Readiness verifies PostgreSQL connectivity using the runtime role. Public identity and profile authorization are implemented. Product tables, staff authorization, and additional rate limiting are planned. The shared backend reserves `/api/v1/admin/` in its design for future server-authorized private portal operations. Reporting, matching, messaging, and notifications are future product capabilities. [System architecture](../docs/architecture.md) · [Privacy and security](../docs/privacy-and-security.md)
+
+## Shared user accounts
+
+Configure the exact `OIDC_ISSUER` for the `refind-ai` realm. Local HTTP requires `OIDC_ALLOW_DEV_HTTP=true`. Both `GET /api/v1/users/me` and `PATCH /api/v1/users/me` require a verified Keycloak bearer access token. PATCH accepts only `display_name`. FastAPI checks RS256 signature, issuer, audience, authorized client, token type, subject, time claims and verified email. Unauthenticated requests receive 401, and authenticated unverified or inactive accounts receive 403.
+
+Run `uv run --locked alembic upgrade head` with the restricted migration URL after the database bootstrap. Migration `0002_user_profiles` creates `refind.users` and grants the application role only the reads and column-level writes needed for profiles. Concurrent first access uses issuer and subject uniqueness. Email, role assignments, credentials and tokens stay outside the profile table. [Identity stack](../infrastructure/auth/README.md)

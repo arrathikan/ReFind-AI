@@ -49,7 +49,7 @@ Run the existing FastAPI service on port 8000 for live checks. For full readines
 | `/contact` | Support availability and generic service checks |
 | `/privacy` | Planned privacy principles and production policy status |
 
-Sign-in, reporting, search, matching, messaging, notifications, store listings, and the private portal are future work. The public site has no account forms, analytics, tracking, or direct database access.
+Reporting, search, matching, messaging, notifications, store listings, and the private portal are future work. Keycloak hosts registration and credential forms. The public site has no analytics, tracking, or direct database access.
 
 The homepage reporting cards follow the browser’s light or dark preference. Each card links to its existing development placeholder and reflows to a single column when space is limited.
 
@@ -66,3 +66,9 @@ npm audit
 ```
 
 Tests run without a database. Browser tests launch the production build with an unavailable upstream and verify public navigation, keyboard behavior, responsive layouts, and accessibility checks. Set `REFIND_SCREENSHOT_DIR` to save desktop, tablet, and mobile reporting screenshots in light and dark modes during the browser suite. [Web CI](../.github/workflows/web.yml)
+
+## Account sign-in
+
+Configure the confidential client using [the authentication runbook](../infrastructure/auth/README.md). The website hosts the profile page at `/profile` and starts Keycloak sessions through `/auth/sign-in` and `/auth/register`. Keycloak sends authorization codes to `/auth/callback`. The Next.js server checks state, nonce and PKCE through openid-client. It manages the session using an encrypted, authenticated, HttpOnly cookie and sends bearer access tokens to FastAPI from the server. HTTPS uses Secure cookies. Refresh and sign-out accept only same-origin POST requests. Public pages remain available if Keycloak is down.
+
+Run `bash scripts/test-auth.sh` from the repository root after building the site to test with real Keycloak, Mailpit and PostgreSQL. Keep the client secret and separate session key in the ignored environment file or a production secret manager.

@@ -1,4 +1,6 @@
+from ipaddress import ip_address
 from typing import Annotated, Literal, Self
+from urllib.parse import urlsplit
 
 from pydantic import (
     AnyHttpUrl,
@@ -37,6 +39,8 @@ class Settings(BaseSettings):
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
     cors_allowed_origins: tuple[str, ...] = ()
     docs_enabled: bool | None = None
+    oidc_issuer: str = ""
+    oidc_allow_dev_http: bool = False
     database_host: NonEmptyString = "127.0.0.1"
     database_port: int = Field(default=5434, ge=1, le=65535)
     database_name: NonEmptyString = "refind_ai"
@@ -89,6 +93,32 @@ class Settings(BaseSettings):
             raise ValueError("DEBUG must be false in production.")
         if self.app_env == "production" and self.effective_database_ssl_mode != "verify-full":
             raise ValueError("Production database TLS requires verify-full.")
+        if self.oidc_issuer:
+            url = urlsplit(self.oidc_issuer)
+            try:
+                address = ip_address(url.hostname or "")
+                local = address.is_loopback or address.is_private
+            except ValueError:
+                local = url.hostname == "localhost"
+            if (
+                not url.hostname
+                or url.username is not None
+                or url.password is not None
+                or url.path != "/realms/refind-ai"
+                or self.oidc_issuer != f"{url.scheme}://{url.netloc}{url.path}"
+                or (
+                    url.scheme != "https"
+                    and not (
+                        url.scheme == "http"
+                        and local
+                        and self.oidc_allow_dev_http
+                        and self.app_env != "production"
+                    )
+                )
+            ):
+                raise ValueError(
+                    "Use a canonical HTTPS refind-ai issuer or explicit local development HTTP."
+                )
         return self
 
     @property

@@ -1,0 +1,34 @@
+.pf-v5-c-login__main,
+.pf-v6-c-login__main {
+  border-radius: 1.15rem;
+  border-block-start: .3rem solid #087369;
+}
+
+#kc-header-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .75rem;
+  font-weight: 750;
+  letter-spacing: -.025em;
+  text-transform: none;
+}
+
+#kc-header-wrapper::before {
+  content: "";
+  inline-size: 2.7rem;
+  block-size: 2.7rem;
+  flex: none;
+  background: url("../img/refind.svg") center / contain no-repeat;
+}
+
+.pf-v5-c-button.pf-m-primary,
+.pf-v6-c-button.pf-m-primary {
+  background-color: #07534c;
+  color: #fff;
+}
+
+.pf-v5-c-button.pf-m-primary:hover,
+.pf-v6-c-button.pf-m-primary:hover {
+  background-color: #06433e;
+}

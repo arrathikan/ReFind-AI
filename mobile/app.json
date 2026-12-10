@@ -47,7 +47,9 @@
           }
         }
       ],
-      "expo-status-bar"
+      "expo-status-bar",
+      "expo-web-browser",
+      ["expo-secure-store", { "faceIDPermission": false }]
     ]
   }
 }

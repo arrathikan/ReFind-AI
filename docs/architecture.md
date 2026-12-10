@@ -1,22 +1,22 @@
 # System architecture
 
-**Status** · The public website, Expo mobile app, FastAPI service, and local PostgreSQL foundations are implemented. The system context below also shows planned identity, client, and product integrations.
+**Status** · The public website, Expo mobile app, FastAPI service, local PostgreSQL foundations, and public Keycloak authentication are implemented. The system context below also shows planned administrative and product integrations.
 
 ## Public website foundation
 
-The Next.js App Router in `web/` serves the public homepage, information pages, release availability, and development placeholders. Contact checks the existing liveness, readiness, and status routes from the Next.js server using a validated origin and bounded requests. Visitors can browse public pages during an outage. PostgreSQL is accessed only through FastAPI. Shared product data and authenticated features remain planned. [Public website setup](../web/README.md)
+The Next.js App Router in `web/` serves the public homepage, information pages, release availability, and development placeholders. Contact checks the existing liveness, readiness, and status routes from the Next.js server using a validated origin and bounded requests. Visitors can browse public pages during an outage. PostgreSQL is accessed only through FastAPI. Authenticated users can view their profile. Shared reporting data remains planned. [Public website setup](../web/README.md)
 
 ## Mobile application foundation
 
 The Expo Router app in `mobile/` provides Home, Search, Notifications, and Profile tabs, with onboarding and dedicated report, match, messaging, settings, and information screens. It checks the same FastAPI liveness, readiness, and status contracts as the website. Mobile requests use the Expo native transport with URL validation and timeouts. The existing shared TypeScript packages contain design documentation, so each app adapts the same FastAPI response shapes for its own runtime. Settings handles outages and supports retry.
 
-The only persisted client value is an onboarding completion flag. Keycloak Authorization Code with PKCE, Expo SecureStore token storage, and push delivery through Expo Push Service, FCM, and APNs remain future integrations. [Mobile setup](../mobile/README.md)
+The app stores an onboarding preference and uses Expo SecureStore for refresh credentials from Keycloak. Push delivery through Expo Push Service, FCM, and APNs remains planned. [Mobile setup](../mobile/README.md)
 
 ## Implemented HTTP foundation
 
 The FastAPI application factory accepts validated settings and builds the HTTP API. The lifespan initializes application logging. `GET /health` covers process liveness, and the default `GET /api/v1/status` route exposes the service name, version, and running status. Configurable Swagger UI, OpenAPI, and ReDoc describe the current routes.
 
-Request middleware adds JSON logs, server-generated correlation IDs, security headers, and exact-origin CORS. Errors return safe JSON with a correlation ID, and production rejects debug mode. The health endpoint measures only HTTP process liveness. `GET /ready` separately checks PostgreSQL connectivity and returns HTTP 503 when the database is unavailable. Authentication and rate limiting remain planned. [Backend setup](../backend/README.md)
+Request middleware adds JSON logs, server-generated correlation IDs, security headers, and exact-origin CORS. Errors return safe JSON with a correlation ID, and production rejects debug mode. The health endpoint measures only HTTP process liveness. `GET /ready` separately checks PostgreSQL connectivity and returns HTTP 503 when the database is unavailable. Profile endpoints enforce verified Keycloak access tokens. Additional API rate limiting remains planned. [Backend setup](../backend/README.md)
 
 ## PostgreSQL foundation
 
@@ -26,7 +26,7 @@ Docker Compose runs PostgreSQL 17 on a persistent named volume with PostGIS and 
 
 | Area | Planned tables |
 | --- | --- |
-| Accounts and organizations | `users`, `user_profiles`, `institutions` |
+| Organizations | `institutions` |
 | Reports and matching | `reports`, `report_media`, `report_embeddings`, `matches`, `feedback` |
 | Messaging and delivery | `conversations`, `messages`, `notifications`, `device_tokens` |
 | Ownership and recovery | `ownership_claims`, `recovery_records` |
@@ -162,3 +162,7 @@ FastAPI owns the API contract and enforces server-side validation. The packages 
 Moderation changes report eligibility in the canonical database. Public search, matching, notification delivery, and active recovery must exclude removed reports. Workers check eligibility before processing and again before publishing matches or sending queued notifications. Invalidate affected caches and derived search projections. Restoration requires authorization and a fresh eligibility check. [Moderation and deletion policy](privacy-and-security.md#moderation-and-deletion)
 
 [Requirements](requirements.md) · [Privacy and security](privacy-and-security.md) · [Data strategy](data-strategy.md)
+
+## Shared identity
+
+The `refind-ai` Keycloak realm authenticates public users through the `refind-web` confidential client and `refind-mobile` public client. Both use authorization code with PKCE. FastAPI validates the `refind-api` access-token audience, issuer, signature, verified email, token type and authorized client. The issuer and subject pair identify the application user. Keycloak supplies the initial display name. The profile API allows display-name changes and denies accounts marked inactive. Keycloak and application storage use separate PostgreSQL databases and runtime roles. [Authentication architecture and startup](../infrastructure/auth/README.md)
