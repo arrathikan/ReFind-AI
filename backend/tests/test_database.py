@@ -1,4 +1,5 @@
 import os
+from asyncio import gather
 from collections.abc import AsyncIterator, Iterator
 from pathlib import Path
 from typing import Annotated
@@ -20,6 +21,9 @@ from app.core.config import Settings
 from app.db.config import parse_postgres_url
 from app.db.session import Database, get_session
 from app.main import create_app
+from app.models.user import User
+from app.security.dependencies import require_verified_identity
+from app.security.oidc import VerifiedIdentity
 
 pytestmark = [pytest.mark.database, pytest.mark.anyio]
 
@@ -171,7 +175,7 @@ def test_alembic_migration_is_repeatable_and_downgrade_preserves_extensions(
         with engine.connect() as connection:
             assert (
                 connection.scalar(text("SELECT version_num FROM refind_meta.alembic_version"))
-                == "0001_database_foundation"
+                == "0002_user_profiles"
             )
 
         command.downgrade(config, "base")
@@ -209,3 +213,55 @@ async def test_application_role_cannot_manage_schema_or_migration_history(
             await session.execute(text("CREATE TABLE refind.denied_probe (id integer)"))
             pytest.fail("The runtime role unexpectedly had schema creation privileges.")
     assert denied.value.orig.sqlstate == "42501"
+
+
+async def test_concurrent_profile_provisioning_and_profile_permissions(
+    database_urls: tuple[str, str],
+) -> None:
+    config = Config(str(Path(__file__).parents[1] / "alembic.ini"))
+    command.upgrade(config, "head")
+    app = create_app(Settings(_env_file=None, app_env="test", database_url=database_urls[0]))
+    identity = VerifiedIdentity(
+        "https://identity.test/realms/refind-ai", str(uuid4()), "Test Name", True
+    )
+    app.dependency_overrides[require_verified_identity] = lambda: identity
+    async with (
+        app.router.lifespan_context(app),
+        AsyncClient(transport=ASGITransport(app=app), base_url="http://testserver") as client,
+    ):
+        address = "/api/v1/users/me"
+        requests = await gather(*(client.get(address) for _ in range(10)))
+        assert all(result.status_code == 200 for result in requests)
+        ids = {result.json()["id"] for result in requests}
+        assert len(ids) == 1
+        async with app.state.database.sessions() as session:
+            assert (
+                await session.scalar(
+                    select(func.count())
+                    .select_from(User)
+                    .where(User.identity_subject == identity.subject)
+                )
+                == 1
+            )
+        for forbidden in ("id", "status", "identity_issuer", "identity_subject", "roles", "role"):
+            assert (
+                await client.patch(address, json={"display_name": "New Name", forbidden: "ADMIN"})
+            ).status_code == 422
+        updated = await client.patch(address, json={"display_name": "New Name"})
+        assert updated.json() == {"display_name": "New Name", "id": next(iter(ids))}
+        assert (await client.get(address)).json() == updated.json()
+        async with app.state.database.sessions() as session:
+            with pytest.raises(ProgrammingError):
+                await session.execute(text("UPDATE refind.users SET status = 'disabled'"))
+        migration_engine = create_engine(parse_postgres_url(database_urls[1]), hide_parameters=True)
+        try:
+            with migration_engine.begin() as connection:
+                connection.execute(
+                    text(
+                        "UPDATE refind.users SET status = 'disabled' WHERE identity_subject = :subject"
+                    ),
+                    {"subject": identity.subject},
+                )
+        finally:
+            migration_engine.dispose()
+        assert (await client.get(address)).status_code == 403

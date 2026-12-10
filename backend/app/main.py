@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from httpx import AsyncClient
 from starlette.exceptions import HTTPException
 
 from app.api.v1.router import router
@@ -14,6 +15,7 @@ from app.db.session import Database
 from app.middleware.errors import UnhandledErrorMiddleware
 from app.middleware.requests import REQUEST_ID_HEADER, RequestContextMiddleware
 from app.schemas.status import HealthResponse, ReadinessResponse
+from app.security.oidc import AccessTokenVerifier
 
 
 @asynccontextmanager
@@ -24,7 +26,11 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.database = database
     logger.info("application_started")
     try:
-        yield
+        async with AsyncClient(timeout=3, follow_redirects=False, trust_env=False) as client:
+            app.state.token_verifier = (
+                AccessTokenVerifier(settings.oidc_issuer, client) if settings.oidc_issuer else None
+            )
+            yield
     finally:
         if database is not None:
             await database.engine.dispose()

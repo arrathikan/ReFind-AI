@@ -15,7 +15,7 @@ ReFind AI is an intelligent lost-and-found platform designed to automatically co
 
 Unlike traditional lost-and-found systems that rely on manual searches and fragmented announcements, ReFind AI is designed to combine visual recognition, semantic understanding, geographical intelligence, and machine learning to identify potential matches and notify users automatically.
 
-The public website and Android and iOS app foundations use one FastAPI backend. The separately deployed private administrator portal will share the same API and PostgreSQL database. Shared user accounts and a dedicated administrator Keycloak client with mandatory MFA are planned. [Private administrator portal](admin/README.md)
+The public website and Android and iOS app use one FastAPI backend and shared accounts in Keycloak. The separately deployed private administrator portal will use its own Keycloak client and mandatory MFA. [Local authentication setup](infrastructure/auth/README.md) · [Private administrator portal](admin/README.md)
 
 **Current status** · The Python 3.12 and FastAPI service runs locally and exposes liveness, database readiness, status, and OpenAPI documentation. Local Docker PostgreSQL, PostGIS, pgvector, and Alembic are available. The public website provides information pages, app availability, and development placeholders. The mobile foundation provides Expo navigation, onboarding, service checks, and development placeholders. The private admin portal, identity, business tables, and AI features remain planned. [Mobile setup](mobile/README.md) [Website setup](web/README.md) [Backend setup](backend/README.md)
 

@@ -133,7 +133,12 @@ async def test_documentation_visibility(
     if expected_status == 200:
         assert "SwaggerUIBundle" in swagger.text
         assert "ReDoc" in redoc.text
-        assert set(schema.json()["paths"]) == {"/health", "/ready", "/api/v1/status"}
+        assert set(schema.json()["paths"]) == {
+            "/health",
+            "/ready",
+            "/api/v1/status",
+            "/api/v1/users/me",
+        }
 
 
 @pytest.mark.parametrize(

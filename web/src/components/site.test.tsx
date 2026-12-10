@@ -34,7 +34,7 @@ describe("public pages", () => {
     const nav = screen.getByRole("navigation", { name: "Main navigation" });
     const desktop = nav.querySelector(".desktop-links") as HTMLElement;
     expect(within(desktop).getByRole("link", { name: "Search" })).toHaveAttribute("aria-current", "page");
-    expect(within(desktop).getAllByRole("link")).toHaveLength(5);
+    expect(within(desktop).getAllByRole("link")).toHaveLength(6);
     expect(within(nav).getByRole("button", { name: "Menu" })).toHaveAttribute("popovertarget", "site-menu");
     expect(nav.querySelector("#site-menu")).toHaveAttribute("popover", "auto");
     expect(screen.queryByRole("link", { name: /admin|github/i })).not.toBeInTheDocument();

@@ -23,8 +23,8 @@ export function Brand() {
   );
 }
 
-function NavigationLinks({ pathname, onNavigate }: { pathname: string; onNavigate?: () => void }) {
-  return navigation.map(({ href, label }) => (
+function NavigationLinks({ pathname, onNavigate, signedIn }: { pathname: string; onNavigate?: () => void; signedIn: boolean }) {
+  return [...navigation, { href: "/profile", label: signedIn ? "Profile" : "Sign in" }].map(({ href, label }) => (
     <li key={href}>
       <Link href={href} onClick={onNavigate} aria-current={pathname === href ? "page" : undefined}
         className={href === "/download" ? "navigation-download" : undefined}>
@@ -35,7 +35,7 @@ function NavigationLinks({ pathname, onNavigate }: { pathname: string; onNavigat
   ));
 }
 
-export function SiteHeader() {
+export function SiteHeader({ signedIn = false }: { signedIn?: boolean }) {
   const pathname = usePathname();
   const menu = useRef<HTMLUListElement>(null);
 
@@ -48,13 +48,13 @@ export function SiteHeader() {
       <div className="shell header-inner">
         <Brand />
         <nav aria-label="Main navigation" className="main-nav">
-          <ul className="desktop-links"><NavigationLinks pathname={pathname} /></ul>
+          <ul className="desktop-links"><NavigationLinks pathname={pathname} signedIn={signedIn} /></ul>
           <button type="button" className="menu-toggle" popoverTarget="site-menu" aria-controls="site-menu">
             <Menu size={21} aria-hidden="true" />
             Menu
           </button>
           <ul className="mobile-links" id="site-menu" popover="auto" ref={menu}>
-            <NavigationLinks pathname={pathname} onNavigate={closeMenu} />
+            <NavigationLinks pathname={pathname} onNavigate={closeMenu} signedIn={signedIn} />
           </ul>
         </nav>
       </div>

@@ -7,6 +7,7 @@ from sqlalchemy.pool import NullPool
 
 from app.db.base import APP_SCHEMA, MIGRATION_SCHEMA, Base
 from app.db.config import parse_postgres_url
+from app.models.user import User
 
 
 def include_name(name: str | None, type_: str, _parents: dict[str, str]) -> bool:
@@ -14,6 +15,7 @@ def include_name(name: str | None, type_: str, _parents: dict[str, str]) -> bool
 
 
 target_metadata = Base.metadata
+assert User.__table__.metadata is target_metadata
 migration_options = {
     "target_metadata": target_metadata,
     "include_schemas": True,

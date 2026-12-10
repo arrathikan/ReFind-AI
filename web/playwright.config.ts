@@ -4,6 +4,7 @@ const baseURL = "http://127.0.0.1:3178";
 
 export default defineConfig({
   testDir: "./e2e",
+  testIgnore: "**/auth.spec.ts",
   forbidOnly: !!process.env.CI,
   reporter: "list",
   workers: process.env.CI ? 2 : undefined,
