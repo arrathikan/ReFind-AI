@@ -9,7 +9,7 @@ Step 1 establishes the repository and its development workflow. Step 2 delivers 
 | 3 · Database infrastructure | Implemented local PostgreSQL 17, PostGIS, pgvector, restricted database roles, asynchronous sessions, Alembic, and database readiness. Business tables and access policies are added through later milestones. |
 | 4 · Public website foundation | Implemented the public Next.js shell, information pages, development placeholders, FastAPI service checks, and Web CI. Shared accounts are delivered in Step 6. |
 | 5 · Mobile foundation | Implemented Android and iOS Expo navigation, onboarding, service checks, and development placeholders. Device-native verification and account and product workflows remain separate milestones. |
-| 6 · Shared authentication | Implemented the Keycloak realm, public web and mobile OIDC clients, email verification and recovery, and the protected user profile API. |
+| 6 · Shared authentication | Implemented the Keycloak realm, shared web and mobile registration, password recovery, and the protected user profile API. |
 | 7 · Administrator authorization | Plan privileged role and permission enforcement, administrator MFA, provisioning, and audit logging. |
 | 8 · Private administrator portal | Plan a separately deployed staff interface. |
 | 9 · Reporting, search, and moderation | Plan reports, sanitized public views, private media intake, location-aware search, and moderation workflows. |

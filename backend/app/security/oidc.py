@@ -25,7 +25,6 @@ class VerifiedIdentity:
     issuer: str
     subject: str
     display_name: str | None
-    email_verified: bool
 
 
 class AccessTokenVerifier:
@@ -131,9 +130,12 @@ class AccessTokenVerifier:
         except (InvalidTokenError, TypeError, ValueError, OverflowError):
             raise InvalidAccessToken from None
         name = claims.get("name")
+        if not isinstance(name, str) or not name.strip():
+            username = claims.get("preferred_username")
+            # Earlier accounts used their email address as their Keycloak username.
+            name = username if isinstance(username, str) and "@" not in username else None
         return VerifiedIdentity(
             self.issuer,
             subject,
             name.strip()[:120] if isinstance(name, str) and name.strip() else None,
-            claims.get("email_verified") is True,
         )

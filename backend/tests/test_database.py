@@ -22,7 +22,7 @@ from app.db.config import parse_postgres_url
 from app.db.session import Database, get_session
 from app.main import create_app
 from app.models.user import User
-from app.security.dependencies import require_verified_identity
+from app.security.dependencies import require_authenticated_identity
 from app.security.oidc import VerifiedIdentity
 
 pytestmark = [pytest.mark.database, pytest.mark.anyio]
@@ -221,10 +221,8 @@ async def test_concurrent_profile_provisioning_and_profile_permissions(
     config = Config(str(Path(__file__).parents[1] / "alembic.ini"))
     command.upgrade(config, "head")
     app = create_app(Settings(_env_file=None, app_env="test", database_url=database_urls[0]))
-    identity = VerifiedIdentity(
-        "https://identity.test/realms/refind-ai", str(uuid4()), "Test Name", True
-    )
-    app.dependency_overrides[require_verified_identity] = lambda: identity
+    identity = VerifiedIdentity("https://identity.test/realms/refind-ai", str(uuid4()), "Test Name")
+    app.dependency_overrides[require_authenticated_identity] = lambda: identity
     async with (
         app.router.lifespan_context(app),
         AsyncClient(transport=ASGITransport(app=app), base_url="http://testserver") as client,

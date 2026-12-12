@@ -7,7 +7,7 @@ from app.db.session import get_session
 from app.models.user import User
 from app.repositories.users import get_or_create_user, update_display_name
 from app.schemas.user import UserProfile, UserProfileUpdate
-from app.security.dependencies import require_verified_identity
+from app.security.dependencies import require_authenticated_identity
 from app.security.oidc import VerifiedIdentity
 
 router = APIRouter(prefix="/users", tags=["users"])
@@ -15,7 +15,7 @@ Session = Annotated[AsyncSession, Depends(get_session)]
 
 
 async def current_user(
-    identity: Annotated[VerifiedIdentity, Depends(require_verified_identity)], session: Session
+    identity: Annotated[VerifiedIdentity, Depends(require_authenticated_identity)], session: Session
 ) -> User:
     user = await get_or_create_user(session, identity)
     if user.status != "active":
