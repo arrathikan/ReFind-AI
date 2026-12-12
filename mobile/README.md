@@ -7,7 +7,7 @@ The React Native foundation provides Android and iOS navigation, onboarding, a g
 | Area | Version |
 | --- | --- |
 | Runtime | Node.js 26 LTS and npm |
-| SDK and navigation | Expo SDK 58 (expo 58.1.2), Expo Router 58.0.35 |
+| SDK and navigation | Expo SDK 58 (expo 58.1.3), Expo Router 58.1.0 |
 | App | React Native 0.88.2, React 19.3.0, strict TypeScript 6.0.3 |
 | Design and motion | NativeWind 4.2.7, Tailwind CSS 3.4.19, Lucide React Native 1.89.0, Reanimated 4.7.1 |
 | Networking and preferences | TanStack Query 5.108.7, Zod 4.6.7, AsyncStorage 2.2.0 |
