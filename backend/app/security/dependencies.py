@@ -13,7 +13,7 @@ from app.security.oidc import (
 bearer = HTTPBearer(auto_error=False)
 
 
-async def require_verified_identity(
+async def require_authenticated_identity(
     request: Request,
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
 ) -> VerifiedIdentity:
@@ -24,11 +24,8 @@ async def require_verified_identity(
     if verifier is None:
         raise unauthorized
     try:
-        identity = await verifier.verify(credentials.credentials)
+        return await verifier.verify(credentials.credentials)
     except InvalidAccessToken:
         raise unauthorized from None
     except IdentityServiceUnavailable:
         raise HTTPException(status_code=503) from None
-    if not identity.email_verified:
-        raise HTTPException(status_code=403)
-    return identity

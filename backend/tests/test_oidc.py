@@ -12,6 +12,7 @@ from jwt.algorithms import RSAAlgorithm
 from app.core.config import Settings
 from app.main import create_app
 from app.security import oidc
+from app.security.dependencies import require_authenticated_identity
 
 ISSUER = "https://identity.test/realms/refind-ai"
 pytestmark = pytest.mark.anyio
@@ -101,8 +102,17 @@ async def test_valid_mobile_token_and_cached_signing_key(
 ) -> None:
     for client in ("refind-mobile", "refind-web"):
         identity = await verifier.verify(provider.token(azp=client, name="Test profile"))
-        assert identity == oidc.VerifiedIdentity(ISSUER, "verified-user", "Test profile", True)
+        assert identity == oidc.VerifiedIdentity(ISSUER, "verified-user", "Test profile")
     assert provider.requests == 2
+
+
+async def test_profile_name_falls_back_to_username_without_exposing_email(
+    provider: Provider, verifier: oidc.AccessTokenVerifier
+) -> None:
+    new_account = await verifier.verify(provider.token(preferred_username="refind-user"))
+    legacy_account = await verifier.verify(provider.token(preferred_username="person@example.test"))
+    assert new_account.display_name == "refind-user"
+    assert legacy_account.display_name is None
 
 
 async def test_bad_signature_unsigned_and_wrong_algorithm(
@@ -145,17 +155,18 @@ async def test_discovery_checks_issuer(
     assert provider.requests == 1
 
 
-async def test_api_missing_invalid_and_unverified_email(
+async def test_api_requires_a_valid_token_without_requiring_verified_email(
     provider: Provider,
     verifier: oidc.AccessTokenVerifier,
 ) -> None:
     app = create_app(Settings(_env_file=None, app_env="test"))
+    app.get("/test-identity")(require_authenticated_identity)
     async with (
         app.router.lifespan_context(app),
         AsyncClient(transport=ASGITransport(app=app), base_url="http://testserver") as client,
     ):
         app.state.token_verifier = verifier
-        address = "/api/v1/users/me"
+        address = "/test-identity"
         missing = await client.get(address)
         assert missing.status_code == 401
         assert missing.headers["WWW-Authenticate"] == "Bearer"
@@ -163,6 +174,6 @@ async def test_api_missing_invalid_and_unverified_email(
             await client.get(address, headers={"Authorization": "Bearer invalid"})
         ).status_code == 401
         token = provider.token(email_verified=False)
-        denied = await client.get(address, headers={"Authorization": f"Bearer {token}"})
-        assert denied.status_code == 403 and token not in denied.text
+        accepted = await client.get(address, headers={"Authorization": f"Bearer {token}"})
+        assert accepted.status_code == 200 and token not in accepted.text
         assert (await client.get("/health")).status_code == 200
